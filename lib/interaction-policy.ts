@@ -74,6 +74,22 @@ Choose components according to the task:
 - displayDecisionMatrix for weighted decisions
 - requestClarification for interactive questions
 - requestConfirmation for approval
+- displayDataTable for sortable data tables
+- displayLineChart for numeric trends
+- displayTimeline for dated milestones
+- displayCalculator for user-adjustable arithmetic
+- displayMermaid for flowcharts and architecture diagrams
+- requestInteractiveForm when collecting structured user answers
+
+CODE EDITOR (separate from Generative UI)
+
+When the user requests code creation, call openCodeEditor to open
+the editable document in the separate Monaco workspace.
+Before modifying existing code, call readCodeEditor to obtain the
+latest user changes. Prefer replaceCodeSegment for targeted edits.
+Never silently discard unrelated user edits. Use the chat for
+streaming explanations; use the editor for editable source code.
+Do not confuse a code document with inline Generative UI cards.
 
 Do not use components merely for decoration.
 Do not fabricate measurements, evidence or sources.

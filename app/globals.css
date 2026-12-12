@@ -743,3 +743,67 @@ button, textarea {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Code Workspace — intentionally separate from conversation Gen UI */
+.code-workspace {
+  width: min(48vw, 680px);
+  min-width: 360px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}
+.code-toolbar {
+  height: 64px;
+  flex: none;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.code-heading, .code-actions { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.code-heading strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.code-heading span { font-size: 11px; color: var(--subtle); }
+.code-editor-canvas { flex: 1; min-height: 0; }
+.code-loading { padding: 28px; color: var(--subtle); }
+.code-footer { flex: none; padding: 12px 16px; font-size: 12px; color: var(--subtle); border-top: 1px solid var(--line); }
+
+/* Generative UI — rendered inline in CopilotChat, not the Code Editor */
+.gen-extended { max-width: 760px; }
+.gen-table-scroll { max-width: 100%; overflow-x: auto; }
+.gen-data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.gen-data-table td, .gen-data-table th { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+.gen-data-table th { white-space: nowrap; background: var(--hover); }
+.gen-data-table th button { color: var(--ink); background: transparent; border: 0; font-weight: 650; }
+.gen-line-chart { width: 100%; height: auto; }
+.gen-timeline { margin: 0; padding-left: 22px; border-left: 2px solid var(--line); list-style: none; }
+.gen-timeline li { position: relative; padding: 0 0 20px 18px; }
+.gen-timeline li::before { content: ""; position: absolute; left: -28px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--subtle); }
+.gen-timeline li[data-status="done"]::before { background: var(--accent-color); }
+.gen-timeline li[data-status="current"]::before { background: var(--brand); }
+.gen-timeline small { display: block; color: var(--subtle); margin-bottom: 4px; }
+.gen-timeline strong { display: block; }
+.gen-timeline p { margin: 6px 0 0; color: var(--subtle); }
+.gen-calculator, .gen-form-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.gen-calculator label, .gen-form-fields label { display: grid; gap: 6px; font-size: 13px; }
+.gen-calculator input, .gen-form-fields input, .gen-form-fields select {
+  width: 100%; min-height: 42px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); color: var(--ink); font: inherit;
+}
+.gen-calc-total { display: grid; gap: 4px; padding: 14px; margin-bottom: 12px; border-radius: 12px; background: var(--hover); }
+.gen-calc-total strong { font-size: 22px; }
+.gen-mermaid { overflow: auto; max-width: 100%; text-align: center; }
+.gen-mermaid svg { max-width: 100%; height: auto; }
+.gen-extended details { font-size: 12px; color: var(--subtle); margin-top: 12px; }
+.gen-extended details pre { overflow-x: auto; padding: 12px; background: var(--hover); }
+
+@media (max-width: 1024px) {
+  .code-workspace { position: fixed; inset: 0 0 0 auto; width: min(94vw, 700px); min-width: 0; z-index: 35; box-shadow: -8px 0 26px #0002; }
+}
+@media (max-width: 480px) {
+  .code-heading span { display: none; }
+  .code-actions .icon-button { width: 32px; }
+}

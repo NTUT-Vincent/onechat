@@ -9,6 +9,7 @@ import {
 
 import {
   Asterisk,
+  Code2,
   SquarePen,
   PanelLeft,
   PanelRight,
@@ -28,6 +29,8 @@ import {
 } from "react";
 
 import { AgentTools } from "../components/agent-tools";
+import { CodeWorkspace, type CodeFile } from "../components/code-workspace";
+import { GenerativeUITools } from "../components/generative-ui-tools";
 import {
   AdaptiveTools,
   type InteractionMode,
@@ -128,6 +131,16 @@ function Workspace({
     }
   }, []);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [codeFile, setCodeFile] = useState<CodeFile | null>(null);
+  const openCodeEditor = useCallback(() => {
+    setNotesOpen(false);
+    setEditorOpen(true);
+  }, []);
+  const toggleNotes = () => {
+    setEditorOpen(false);
+    setNotesOpen((value) => !value);
+  };
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
 
@@ -197,13 +210,14 @@ function Workspace({
 
   return (
     <main className="workspace">
+      <GenerativeUITools />
       <AdaptiveTools mode={mode} />
       <AgentTools
         theme={theme}
         setTheme={setTheme}
         notes={notes}
         setNotes={setNotes}
-        openNotes={() => setNotesOpen(true)}
+        openNotes={() => { setEditorOpen(false); setNotesOpen(true); }}
       />
 
       {sidebar && (
@@ -247,10 +261,21 @@ function Workspace({
 
               <button
                 className="nav-item"
-                onClick={() => setNotesOpen((v) => !v)}
+                onClick={toggleNotes}
               >
                 <FileText size={17} />
                 Notes
+              </button>
+
+              <button
+                className="nav-item"
+                onClick={() => {
+                  if (!codeFile) setCodeFile({ title: "example.ts", language: "typescript", content: "" });
+                  openCodeEditor();
+                }}
+              >
+                <Code2 size={17} />
+                Code editor
               </button>
 
               <button
@@ -325,9 +350,21 @@ function Workspace({
 
             <button
               className="icon-button"
+              aria-label="Open code editor"
+              title="Code editor"
+              onClick={() => {
+                if (!codeFile) setCodeFile({ title: "example.ts", language: "typescript", content: "" });
+                openCodeEditor();
+              }}
+            >
+              <Code2 size={20} />
+            </button>
+
+            <button
+              className="icon-button"
               aria-label="Toggle notes"
               aria-pressed={notesOpen}
-              onClick={() => setNotesOpen((v) => !v)}
+              onClick={toggleNotes}
             >
               <PanelRight size={20} />
             </button>
@@ -375,6 +412,15 @@ function Workspace({
           />
         </div>
       </section>
+
+      <CodeWorkspace
+        file={codeFile}
+        setFile={setCodeFile}
+        open={editorOpen}
+        setOpen={setEditorOpen}
+        theme={theme}
+        onOpen={openCodeEditor}
+      />
 
       {notesOpen && (
         <aside className="notes-panel">

@@ -14,7 +14,10 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "lucide-react": "latest",
-    "zod": "^4.0.0"
+    "zod": "^4.0.0",
+    "@monaco-editor/react": "^4.7.0",
+    "monaco-editor": "^0.56.0",
+    "mermaid": "^12.4.1"
   },
   "devDependencies": {
     "typescript": "^5.0.0",
