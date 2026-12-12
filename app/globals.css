@@ -543,3 +543,203 @@ button, textarea {
     transition: none;
   }
 }
+
+/* Adaptive AI Workspace design system */
+
+.onechat {
+  --page: #F6F8FC;
+  --sidebar-bg: #F0F3F9;
+  --surface: #FFFFFF;
+  --hover: #E4EBF8;
+  --ink: #172033;
+  --subtle: #586579;
+  --line: #DCE3EE;
+  --brand: #365EC7;
+  --accent-color: #007C87;
+  --on-brand: #FFFFFF;
+
+  font-family: Inter, "Noto Sans TC",
+    system-ui, sans-serif;
+}
+
+.onechat.dark {
+  --page: #101827;
+  --sidebar-bg: #0C1320;
+  --surface: #192334;
+  --hover: #243249;
+  --ink: #EDF2FA;
+  --subtle: #ADBACE;
+  --line: #30405A;
+  --brand: #91ACFF;
+  --accent-color: #55C5CF;
+  --on-brand: #101827;
+}
+
+.onechat .welcome h1 {
+  font-family: inherit;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+
+.onechat .chat-shell {
+  max-width: 900px;
+}
+
+.onechat .copilotKitAssistantMessage {
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.onechat .notes-panel {
+  width: 400px;
+}
+
+.onechat .icon-button {
+  width: 40px;
+  height: 40px;
+}
+
+.onechat .primary-button,
+.onechat .secondary-button {
+  min-height: 40px;
+  transition: background 180ms ease;
+}
+
+.interaction-mode {
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.clarification-options {
+  display: grid;
+  gap: 8px;
+}
+
+.clarification-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.clarification-option:hover {
+  background: var(--hover);
+}
+
+.onechat input[type="radio"],
+.onechat input[type="checkbox"],
+.onechat input[type="range"] {
+  accent-color: var(--brand);
+}
+
+.adaptive-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 12px;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.decision-matrix {
+  display: grid;
+  gap: 16px;
+}
+
+.weight-control {
+  display: grid;
+  gap: 8px;
+}
+
+.weight-control > span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.weight-control input {
+  width: 100%;
+}
+
+.decision-result {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.decision-result p {
+  font-size: 14px;
+  color: var(--subtle);
+}
+
+.activity-panel {
+  width: calc(100% - 32px);
+  max-width: 820px;
+  margin: 8px auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.activity-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.activity-panel details {
+  margin-top: 8px;
+}
+
+.activity-panel ol {
+  max-height: 180px;
+  overflow: auto;
+  padding-left: 20px;
+}
+
+.activity-panel li {
+  padding: 6px 0;
+}
+
+.activity-panel time {
+  display: block;
+  font-size: 11px;
+  color: var(--subtle);
+}
+
+@media (max-width: 768px) {
+  .onechat .notes-panel {
+    width: min(400px, 100vw);
+  }
+
+  .interaction-mode {
+    max-width: 120px;
+  }
+
+  .runtime-status {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onechat * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

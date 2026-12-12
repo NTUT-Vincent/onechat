@@ -28,6 +28,11 @@ import {
 } from "react";
 
 import { AgentTools } from "../components/agent-tools";
+import {
+  AdaptiveTools,
+  type InteractionMode,
+} from "../components/adaptive-tools";
+import { ActivityPanel } from "../components/activity-panel";
 
 type Theme = "light" | "dark";
 
@@ -41,7 +46,7 @@ function Welcome({
   return (
     <div className="welcome">
       <Asterisk className="welcome-logo" size={48} />
-      <h1>What can I help you with?</h1>
+      <h1>What can we solve today?</h1>
 
       <div className="welcome-input">{input}</div>
       <div className="welcome-suggestions">
@@ -114,7 +119,15 @@ function Workspace({
   setTheme: (theme: Theme) => void;
   newChat: () => void;
 }) {
+  const [mode, setMode] =
+    useState<InteractionMode>("auto");
   const [sidebar, setSidebar] = useState(true);
+
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 768px)").matches) {
+      setSidebar(false);
+    }
+  }, []);
   const [notesOpen, setNotesOpen] = useState(false);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
@@ -185,6 +198,7 @@ function Workspace({
 
   return (
     <main className="workspace">
+      <AdaptiveTools mode={mode} />
       <AgentTools
         theme={theme}
         setTheme={setTheme}
@@ -283,6 +297,21 @@ function Workspace({
             )}
 
             <span className="model-name">OneChat</span>
+
+            <select
+              className="interaction-mode"
+              aria-label="Interaction mode"
+              disabled={agent.isRunning}
+              value={mode}
+              onChange={(event) =>
+                setMode(event.target.value as InteractionMode)
+              }
+            >
+              <option value="auto">Auto</option>
+              <option value="quick">Quick</option>
+              <option value="deep">Deep</option>
+              <option value="collaborative">Collaborative</option>
+            </select>
           </div>
 
           <div className="topbar-right">
@@ -319,12 +348,14 @@ function Workspace({
           </div>
         )}
 
+        <ActivityPanel />
+
         <div className="chat-shell">
           <CopilotChat
             agentId="default"
             className="chat-instance"
             labels={{
-              chatInputPlaceholder: "Ask anything...",
+              chatInputPlaceholder: "描述你想完成的工作...",
             }}
             welcomeScreen={Welcome}
             autoScroll="pin-to-bottom"

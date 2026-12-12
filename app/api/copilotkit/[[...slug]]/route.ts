@@ -4,9 +4,11 @@ import {
   createCopilotRuntimeHandler,
 } from "@copilotkit/runtime/v2";
 
+import { interactionPolicy } from "../../../../lib/interaction-policy";
+
 const agent = new BuiltInAgent({
   model: process.env.LLM_MODEL || "google:gemini-3.5-flash-lite",
-  prompt: "You are a helpful AI assistant.",
+  prompt: interactionPolicy,
 });
 
 const runtime = new CopilotRuntime({
