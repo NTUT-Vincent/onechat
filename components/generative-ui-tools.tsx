@@ -12,6 +12,14 @@ const tableSchema = z.object({
   rows: z.array(z.array(z.string())).max(60),
 });
 
+const lineSchema = z.object({
+  title: z.string(),
+  points: z.array(
+    z.object({ label: z.string(), value: z.number().finite() })
+  ).min(2).max(50),
+  unit: z.string(),
+});
+
 const timelineSchema = z.object({
   title: z.string(),
   items: z.array(z.object({ date: z.string(), title: z.string(), detail: z.string(), status: z.enum(["done", "current", "planned"]) })).min(1).max(30),
