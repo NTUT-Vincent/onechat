@@ -1,6 +1,6 @@
 "use client";
 
-import { Signal } from "../components/signal";
+import { FactoryHighlights, FactoryReportPanel } from "../components/factory-report";
 import {
   CopilotKitProvider,
   CopilotChat,
@@ -10,7 +10,7 @@ import {
 
 import {
   Activity,
-  Asterisk,
+  BarChart3,
   Code2,
   SquarePen,
   PanelLeft,
@@ -27,6 +27,8 @@ import {
   useState,
   useEffect,
   useCallback,
+  createContext,
+  useContext,
   type ReactNode,
 } from "react";
 
@@ -40,6 +42,8 @@ import {
 
 type Theme = "light" | "dark";
 
+const FactoryReportActions = createContext<(() => void) | null>(null);
+
 function Welcome({
   input,
   suggestionView,
@@ -47,25 +51,24 @@ function Welcome({
   input: ReactNode;
   suggestionView: ReactNode;
 }) {
+  const openReport = useContext(FactoryReportActions);
   return (
-    <div className="welcome">
-      <Signal />
-      <h1>What can we solve today?</h1>
-
-      <div className="welcome-input">{input}</div>
-      <div className="welcome-suggestions">
-        {suggestionView}
+    <div className="welcome factory-welcome">
+      <div className="factory-hero-mark">
+        <span className="factory-ball factory-ball--hero" aria-hidden="true" />
+        <span className="factory-overline">POKÉFACTORY / SMART MANUFACTURING · DEMO</span>
       </div>
+      <h1>神奇寶貝球智慧製造中心</h1>
+      <p className="factory-welcome-subtitle">一座虛構的精靈球工廠，從設備監控到良率分析，讓 AI 讀懂每一條產線。</p>
+      <FactoryHighlights onOpenReport={() => openReport?.()} />
+      <div className="welcome-input">{input}</div>
+      <div className="welcome-suggestions">{suggestionView}</div>
     </div>
   );
 }
 
 function Disclaimer() {
-  return (
-    <div className="disclaimer">
-      AI can make mistakes. Verify important information.
-    </div>
-  );
+  return <div className="disclaimer">PokéFactory 為非官方虛構工廠 Demo · 所有製程數據均為模擬，AI 分析僅供展示。</div>;
 }
 
 export default function Home() {
@@ -135,14 +138,23 @@ function Workspace({
     return () => narrow.removeEventListener("change", syncSidebar);
   }, []);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [codeFile, setCodeFile] = useState<CodeFile | null>(null);
   const openCodeEditor = useCallback(() => {
     setNotesOpen(false);
+    setReportOpen(false);
     setEditorOpen(true);
+  }, []);
+  const openFactoryReport = useCallback(() => {
+    setNotesOpen(false);
+    setEditorOpen(false);
+    setSidebar(false);
+    setReportOpen(true);
   }, []);
   const toggleNotes = () => {
     setEditorOpen(false);
+    setReportOpen(false);
     setNotesOpen((value) => !value);
   };
   const [notes, setNotes] = useState("");
@@ -156,47 +168,20 @@ function Workspace({
     available: "before-first-message",
     suggestions: [
       {
-        title: "Write",
-        message: `
-          幫我撰寫一封專業的專案進度更新電子郵件。
-
-          請完成以下操作：
-          1. 產生完整的電子郵件草稿。
-          2. 呼叫 updateNotes 工具。
-          3. 將完整草稿寫入 Notes。
-          4. 開啟 Notes 面板，讓我可以直接編輯。
-
-          聊天區只需簡短說明結果。
-          不要只把草稿輸出在聊天訊息中。
-        `,
+        title: "工廠戰情",
+        message: "請使用 factory_get_overview MCP 工具取得模擬工廠的班別產量、OEE、一次良率與產線狀態。用 displayMetric / displayBarChart 產生互動智慧報表，指出最值得關注的產線。所有數據標註為 Demo。",
       },
       {
-        title: "Code",
-        message: `
-          幫我使用 React + TypeScript
-          建立一個可以互動的 Todo List Component。
-
-          請完成以下操作：
-          1. 產生完整且可以使用的程式碼。
-          2. 呼叫 openCodeEditor 工具。
-          3. title 設定為 TodoList.tsx。
-          4. language 設定為 typescript。
-          5. content 放入完整程式碼。
-          6. 開啟 Monaco Editor 顯示結果。
-
-          聊天區只需簡短介紹功能。
-          不要只把程式碼輸出在聊天訊息中。
-        `,
+        title: "品質分析",
+        message: "請使用 factory_get_quality_report 和 factory_list_alarms 查詢示範品質與告警資料，建立不良原因 Pareto 圖（displayBarChart）及異常重點表格（displayDataTable），提出 3 個可驗證的改善方向。勿捏造數字。",
       },
       {
-        title: "Analyze",
-        message:
-          "Show me an example KPI dashboard using sample data.",
+        title: "產量趨勢",
+        message: "請呼叫 factory_get_throughput_trend（daily）取得近 7 班的模擬產量資料，使用 displayLineChart 畫出趨勢，分析產線是否有產能瓶頸，清楚說明這不是即時 MES 資料。",
       },
       {
-        title: "Plan",
-        message:
-          "Create a seven-day learning plan for AI engineering.",
+        title: "工單風險",
+        message: "請呼叫 factory_list_orders 查詢示範工單，利用 displayDataTable 製作可篩選、可排序的工單進度報表，找出風險訂單並說明原因。不得假裝有真實工單。",
       },
     ],
   });
@@ -248,7 +233,7 @@ function Workspace({
         setTheme={setTheme}
         notes={notes}
         setNotes={setNotes}
-        openNotes={() => { setEditorOpen(false); setNotesOpen(true); }}
+        openNotes={() => { setEditorOpen(false); setReportOpen(false); setNotesOpen(true); }}
       />
 
       {sidebar && (
@@ -261,8 +246,8 @@ function Workspace({
 
           <aside className="sidebar">
             <div className="brand">
-              <Asterisk size={26} />
-              <span>OneChat</span>
+              <span className="factory-ball factory-ball--small" aria-hidden="true" />
+              <span className="factory-brand-text"><strong>POKÉFACTORY</strong><small>智慧製造 · DEMO</small></span>
 
               <button
                 className="icon-button"
@@ -283,19 +268,25 @@ function Workspace({
             </button>
 
             <div className="nav-section">
-              <div className="nav-label">Workspace</div>
+              <div className="nav-label">FACTORY OPERATIONS</div>
 
-              <div className="nav-item active">
+              <button className={"nav-item" + (!reportOpen ? " active" : "")}
+                onClick={() => { setReportOpen(false); setSidebar(false); }}>
                 <MessageSquare size={17} />
-                Current conversation
-              </div>
+                AI 製造助理
+              </button>
+              <button className={"nav-item" + (reportOpen ? " active" : "")}
+                onClick={openFactoryReport}>
+                <BarChart3 size={17} />
+                智慧製造報表
+              </button>
 
               <button
                 className="nav-item"
                 onClick={toggleNotes}
               >
                 <FileText size={17} />
-                Notes
+                分析筆記
               </button>
 
               <button
@@ -306,7 +297,7 @@ function Workspace({
                 }}
               >
                 <Code2 size={17} />
-                Code editor
+                程式編輯器
               </button>
 
               <button
@@ -315,7 +306,7 @@ function Workspace({
                 disabled={!isReady || agent.isRunning}
               >
                 <Download size={17} />
-                Export conversation
+                匯出對話紀錄
               </button>
             </div>
 
@@ -331,7 +322,7 @@ function Workspace({
                 ) : (
                   <Moon size={17} />
                 )}
-                {theme === "dark" ? "Light mode" : "Dark mode"}
+                {theme === "dark" ? "淺色模式" : "深色模式"}
               </button>
             </div>
           </aside>
@@ -351,7 +342,7 @@ function Workspace({
               </button>
             )}
 
-            {!sidebar && <span className="model-name">OneChat</span>}
+            {!sidebar && <span className="model-name">POKÉFACTORY AI</span>}
 
             <select
               className="interaction-mode"
@@ -370,14 +361,24 @@ function Workspace({
           </div>
 
           <div className="topbar-right">
+            <span className="factory-topbar-demo">SIMULATION</span>
             <span className="runtime-status" role="status">
               <Activity size={16} />
               {!isReady
                 ? "Connecting"
                 : agent.isRunning
-                  ? "Working"
-                  : "Ready"}
+                  ? "分析中"
+                  : "AI 就緒"}
             </span>
+
+            <button
+              className="icon-button"
+              aria-label="開啟智慧製造報表"
+              title="智慧製造報表"
+              onClick={openFactoryReport}
+            >
+              <BarChart3 size={20} />
+            </button>
 
             <button
               className="icon-button"
@@ -416,11 +417,12 @@ function Workspace({
         )}
 
         <div className="chat-shell">
+          <FactoryReportActions.Provider value={openFactoryReport}>
           <CopilotChat
             agentId="default"
             className="chat-instance"
             labels={{
-              chatInputPlaceholder: "描述你想完成的工作...",
+              chatInputPlaceholder: "詢問產量、OEE、良率、設備警報或批次追溯...",
             }}
             welcomeScreen={Welcome}
             autoScroll="pin-to-bottom"
@@ -441,8 +443,11 @@ function Workspace({
               )
             }
           />
+          </FactoryReportActions.Provider>
         </div>
       </section>
+
+      {reportOpen && <FactoryReportPanel onClose={() => setReportOpen(false)} />}
 
       <CodeWorkspace
         file={codeFile}
@@ -456,7 +461,7 @@ function Workspace({
       {notesOpen && (
         <aside className="notes-panel">
           <header>
-            <strong>Notes</strong>
+            <strong>製造分析筆記</strong>
 
             <button
               className="icon-button"
@@ -471,11 +476,11 @@ function Workspace({
             aria-label="Workspace notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Start writing..."
+            placeholder="記錄工廠觀察、品質假設與改善計畫..."
           />
 
           <div className="notes-footer">
-            Shared with the current agent.
+            AI 可參考目前筆記 · 示範資料
           </div>
         </aside>
       )}

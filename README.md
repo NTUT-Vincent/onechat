@@ -1,15 +1,58 @@
-# OneChat
+# PokéFactory AI · 智慧製造示範系統
 
-AI chat interface built with Next.js and CopilotKit.
+以 **神奇寶貝球製造工廠（虛構）** 為情境的 AI 智慧製造與智慧報表展示專案。基於 Next.js 16、React 19、CopilotKit 2、MCP Streamable HTTP、ECharts 與 TanStack Table。
 
-## Development
+> **非官方粉絲概念展示。所有工廠、設備、產量、警報、工單、品質、批次數據都是合成的靜態示範資料。** 沒有連接任何真實製造系統、機台或 Pokémon 服務。
+
+## 功能
+
+- **智慧製造首頁**：產量、OEE、FPY、警報 KPI，明確標記 DEMO。
+- **智慧報表**：近七班產量趨勢、產線 OEE、設備狀態、品質 Pareto、模擬工單，支援 ECharts / TanStack Table 互動操作。
+- **AI 分析**：CopilotKit 前景 AG-UI 串流對話，透過 MCP 工具取得模擬資料後生成圖表、表格與分析。
+- **既有工作區**：Monaco Code Editor、Notes、互動式 Generative UI。
+
+## 開發
 
 ```bash
 npm install
 cp .env.example .env.local
+# 設定 GOOGLE_API_KEY（或你使用的 LLM provider key）
 npm run dev
 ```
 
-Set GOOGLE_API_KEY and LLM_MODEL in .env.local.
+開啟 http://localhost:3000。Demo API: http://localhost:3000/api/factory。
 
-Open http://localhost:3000.
+## 真正的唯讀 MCP Demo Endpoint
+
+- **Streamable HTTP**: `POST /api/mcp` 
+- Built-in Agent 透過 `mcpServers: [{ type: "http", url: ... }]` 使用 MCP 工具。
+- Server 使用 `@modelcontextprotocol/server` 2.x。並提供舊版 2025-era stateless Streamable HTTP 相容性。
+- 在 Vercel 預設連向部署網域的 `/api/mcp`；本地預設 `http://localhost:3000/api/mcp`。
+- 如需自訂遠端 MCP：設定 `MOCK_FACTORY_MCP_URL=https://your-host/api/mcp`。
+- **公開端點，只允許唯讀；不具有任何設備操作能力。** 正式接 MES 時請另外加上驗證與授權。
+
+MCP Tools:
+
+| Tool | 功能 |
+| --- | --- |
+| `factory_get_overview` | 整廠 OEE、FPY、產量、告警數 |
+| `factory_get_line_detail` | 指定產線設備／批次／感測數據 |
+| `factory_get_throughput_trend` | 7 日或班別小時產量趨勢 |
+| `factory_get_quality_report` | 品質、良率、不良 Pareto |
+| `factory_list_alarms` | 設備異常、嚴重度、排查建議 |
+| `factory_list_orders` | 工單完成率與交期風險 |
+| `factory_trace_batch` | 虛構批次／物料／QA 追溯 |
+
+## 範例問題
+
+- 「今天示範產線的 OEE 和一次良率是多少？請畫成互動圖表。」
+- 「查 UB-03 的氣密異常，列出可能原因與檢查順序。」
+- 「用智慧報表比較四條產線的產量與 OEE。」
+- 「追溯示範批次 LOT-UB-1203 的狀態與物料批次。」
+- 「將模擬工廠週報寫進 Notes，記得標註所有數據為示範。」
+
+## 技術說明
+
+資料唯一來源為 `lib/factory-data.ts`。`GET /api/factory` 提供 Dashboard JSON，`POST /api/mcp` 提供給 AI 使用的真實 MCP 協定介面；兩者共用同一份模擬資料，不會出現前後端不一致。現有 CopilotKit `displayMetric / displayBarChart / displayLineChart / displayDataTable` 等工具保留，可直接渲染 MCP 工具回傳的數據。
+
+這個示範沒有背景 Agent、排程工作、設備控制或真實 API 存取。MCP 工具只做讀取。
