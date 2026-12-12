@@ -32,7 +32,6 @@ import {
   AdaptiveTools,
   type InteractionMode,
 } from "../components/adaptive-tools";
-import { ActivityPanel } from "../components/activity-panel";
 
 type Theme = "light" | "dark";
 
@@ -347,8 +346,6 @@ function Workspace({
             </button>
           </div>
         )}
-
-        <ActivityPanel />
 
         <div className="chat-shell">
           <CopilotChat
