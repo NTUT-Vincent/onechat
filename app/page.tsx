@@ -153,19 +153,46 @@ function Workspace({
     suggestions: [
       {
         title: "Write",
-        message: "Help me draft a professional email.",
+        message: `
+          幫我撰寫一封專業的專案進度更新電子郵件。
+
+          請完成以下操作：
+          1. 產生完整的電子郵件草稿。
+          2. 呼叫 updateNotes 工具。
+          3. 將完整草稿寫入 Notes。
+          4. 開啟 Notes 面板，讓我可以直接編輯。
+
+          聊天區只需簡短說明結果。
+          不要只把草稿輸出在聊天訊息中。
+        `,
       },
       {
         title: "Code",
-        message: "Explain React Server Components with examples.",
+        message: `
+          幫我使用 React + TypeScript
+          建立一個可以互動的 Todo List Component。
+
+          請完成以下操作：
+          1. 產生完整且可以使用的程式碼。
+          2. 呼叫 openCodeEditor 工具。
+          3. title 設定為 TodoList.tsx。
+          4. language 設定為 typescript。
+          5. content 放入完整程式碼。
+          6. 開啟 Monaco Editor 顯示結果。
+
+          聊天區只需簡短介紹功能。
+          不要只把程式碼輸出在聊天訊息中。
+        `,
       },
       {
         title: "Analyze",
-        message: "Show me an example KPI dashboard using sample data.",
+        message:
+          "Show me an example KPI dashboard using sample data.",
       },
       {
         title: "Plan",
-        message: "Create a seven-day learning plan for AI engineering.",
+        message:
+          "Create a seven-day learning plan for AI engineering.",
       },
     ],
   });
