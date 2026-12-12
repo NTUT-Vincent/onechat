@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import {
   flexRender, getCoreRowModel, getFilteredRowModel,
   getPaginationRowModel, getSortedRowModel, useReactTable,
-  type ColumnDef, type ColumnVisibilityState, type RowSelectionState,
+  type ColumnDef, type VisibilityState, type RowSelectionState,
   type SortingState,
 } from "@tanstack/react-table";
 
@@ -20,7 +20,7 @@ export function DataGrid({ title, columns, rows }: Props) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<RowSelectionState>({});
-  const [visibility, setVisibility] = useState<ColumnVisibilityState>({});
+  const [visibility, setVisibility] = useState<VisibilityState>({});
 
   const data = useMemo(
     () => (rows ?? []).filter((row) => row.length === (columns ?? []).length),
