@@ -9,7 +9,7 @@ html, body { height: 100%; overflow-x: clip; }
 .onechat {
   --color-focus: var(--brand);
   --color-ink: var(--ink);
-  --accent-color: var(--brand);
+  --accent-color: var(--wave);
   color: var(--ink);
   background: var(--page);
   height: 100dvh;
@@ -21,14 +21,14 @@ html, body { height: 100%; overflow-x: clip; }
   --page: var(--color-paper);
   --sidebar-bg: var(--color-paper-2);
   --surface: var(--color-paper-3);
-  --hover: var(--color-rule);
+  --hover: var(--color-accent-wash);
   --ink: var(--terminal-ink);
   --subtle: var(--color-muted);
   --line: var(--color-rule);
-  --edge: var(--color-muted);
+  --edge: var(--color-rule);
   --brand: var(--color-accent);
   --on-brand: var(--color-accent-ink);
-  --wave: var(--color-accent);
+  --wave: #55C5CF;
   --wash: var(--color-accent-wash);
   color-scheme: dark;
 }
