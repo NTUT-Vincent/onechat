@@ -5,7 +5,7 @@ import {
 } from "@copilotkit/runtime/v2";
 
 const agent = new BuiltInAgent({
-  model: "openai:gpt-4o-mini",
+  model: process.env.LLM_MODEL || "google:gemini-3.5-flash-lite",
   prompt: "You are a helpful AI assistant.",
 });
 

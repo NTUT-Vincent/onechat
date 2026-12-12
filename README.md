@@ -10,6 +10,6 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Set OPENAI_API_KEY in .env.local.
+Set GOOGLE_API_KEY and LLM_MODEL in .env.local.
 
 Open http://localhost:3000.
