@@ -9,6 +9,7 @@ import {
 } from "@copilotkit/react-core/v2";
 
 import { z } from "zod";
+import { BarChart } from "./interactive-chart";
 import { useMemo, useRef } from "react";
 
 const metricSchema = z.object({
@@ -47,45 +48,6 @@ function MetricCard({
       <div className="gen-caption">{title}</div>
       <div className="metric-value">{value ?? "—"}</div>
       <div className="gen-caption">{detail}</div>
-    </div>
-  );
-}
-
-function BarChart({
-  title,
-  items,
-}: z.infer<typeof chartSchema>) {
-  const data = (items ?? [])
-    .filter((item) => Number.isFinite(item?.value));
-
-  const max = Math.max(1, ...data.map((item) => item.value));
-
-  return (
-    <div className="gen-card">
-      <h3>{title ?? "Chart"}</h3>
-
-      <div className="bar-chart">
-        {data.map((item, index) => (
-          <div className="bar-row" key={index}>
-            <div className="bar-label">
-              <span>{item.label}</span>
-              <strong>{item.value}</strong>
-            </div>
-
-            <div className="bar-track">
-              <div
-                className="bar-fill"
-                style={{
-                  width: `${Math.max(
-                    0,
-                    Math.min(100, item.value / max * 100)
-                  )}%`,
-                }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

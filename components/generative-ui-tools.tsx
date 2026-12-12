@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { DataGrid } from "./data-grid";
+import { LineChart } from "./interactive-chart";
 import { useComponent, useHumanInTheLoop, ToolCallStatus } from "@copilotkit/react-core/v2";
 import { z } from "zod";
 
@@ -9,75 +11,6 @@ const tableSchema = z.object({
   columns: z.array(z.string()).min(1).max(12),
   rows: z.array(z.array(z.string())).max(60),
 });
-
-type TableProps = z.infer<typeof tableSchema>;
-
-function DataTable({ title, columns = [], rows = [] }: TableProps) {
-  const [sort, setSort] = useState<{ column: number; desc: boolean } | null>(null);
-  const validRows = rows.filter((row) => row.length === columns.length);
-  const ordered = useMemo(() => {
-    if (!sort) return validRows;
-    return [...validRows].sort((a, b) => {
-      const left = a[sort.column] ?? "";
-      const right = b[sort.column] ?? "";
-      const numeric = Number.isFinite(Number(left)) && Number.isFinite(Number(right)) && left.trim() !== "" && right.trim() !== "";
-      const comparison = numeric ? Number(left) - Number(right) : left.localeCompare(right, undefined, { numeric: true });
-      return sort.desc ? -comparison : comparison;
-    });
-  }, [rows, columns, sort]);
-  return (
-    <section className="gen-card gen-extended">
-      <h3>{title}</h3>
-      <div className="gen-table-scroll">
-        <table className="gen-data-table">
-          <thead><tr>{columns.map((column, index) => (
-            <th key={index}><button onClick={() => setSort((previous) => ({ column: index, desc: previous?.column === index ? !previous.desc : false }))}>
-              {column} {sort?.column === index ? sort.desc ? "↓" : "↑" : "↕"}
-            </button></th>
-          ))}</tr></thead>
-          <tbody>{ordered.map((row, index) => <tr key={index}>{row.map((value, cell) => <td key={cell}>{value}</td>)}</tr>)}</tbody>
-        </table>
-      </div>
-      <p className="gen-caption">{validRows.length} rows · 點擊欄位排序</p>
-    </section>
-  );
-}
-
-const lineSchema = z.object({
-  title: z.string(),
-  points: z.array(z.object({ label: z.string(), value: z.number().finite() })).min(2).max(50),
-  unit: z.string(),
-});
-
-type LineProps = z.infer<typeof lineSchema>;
-
-function LineChart({ title, points = [], unit }: LineProps) {
-  if (points.length < 2) return <div className="gen-card">資料點不足</div>;
-  const vals = points.map((item) => item.value);
-  const min = Math.min(...vals);
-  const max = Math.max(...vals);
-  const span = Math.max(1, max - min);
-  const coords = points.map((item, i) => ({
-    x: 40 + i / (points.length - 1) * 560,
-    y: 175 - (item.value - min) / span * 145,
-  }));
-  const polyline = coords.map(({ x, y }) => `${x},${y}`).join(" ");
-  return (
-    <section className="gen-card gen-extended">
-      <h3>{title}</h3>
-      <svg className="gen-line-chart" viewBox="0 0 640 220" role="img" aria-label={`${title}：${points.map((p) => `${p.label} ${p.value}${unit}`).join("，")}`}>
-        {[30, 102.5, 175].map((y) => <line key={y} x1="40" x2="600" y1={y} y2={y} stroke="var(--line)" />)}
-        <polyline points={polyline} fill="none" stroke="var(--brand)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-        {coords.map((point, index) => <circle key={index} cx={point.x} cy={point.y} r="4" fill="var(--brand)"><title>{`${points[index].label}: ${points[index].value}${unit}`}</title></circle>)}
-        <text x="0" y="35" fill="var(--subtle)" fontSize="12">{max}{unit}</text>
-        <text x="0" y="179" fill="var(--subtle)" fontSize="12">{min}{unit}</text>
-        <text x="40" y="209" fill="var(--subtle)" fontSize="12">{points[0].label}</text>
-        <text x="600" y="209" textAnchor="end" fill="var(--subtle)" fontSize="12">{points[points.length - 1].label}</text>
-      </svg>
-      <details><summary>查看數據</summary><ul>{points.map((point, i) => <li key={i}>{point.label}: {point.value}{unit}</li>)}</ul></details>
-    </section>
-  );
-}
 
 const timelineSchema = z.object({
   title: z.string(),
@@ -167,8 +100,25 @@ function InteractiveForm({ title, description, fields, respond }: FormProps & { 
 }
 
 export function GenerativeUITools() {
-  useComponent({ name: "displayDataTable", description: "Show an interactive sortable table for structured facts. Columns and rows must align.", parameters: tableSchema, render: DataTable });
-  useComponent({ name: "displayLineChart", description: "Show a numeric trend over ordered labels. Do not fabricate measurements.", parameters: lineSchema, render: LineChart });
+  useComponent({
+    name: "displayDataTable",
+    description:
+      "Display an interactive data grid with global search, " +
+      "numeric/text sorting, pagination, column visibility, " +
+      "row selection and CSV export. " +
+      "Columns and rows must align.",
+    parameters: tableSchema,
+    render: DataGrid,
+  });
+  useComponent({
+    name: "displayLineChart",
+    description:
+      "Display a numeric trend using an interactive ECharts chart. " +
+      "Users can inspect values, zoom, change chart type and export. " +
+      "Do not fabricate measurements.",
+    parameters: lineSchema,
+    render: LineChart,
+  });
   useComponent({ name: "displayTimeline", description: "Show dated steps and their actual status.", parameters: timelineSchema, render: Timeline });
   useComponent({ name: "displayCalculator", description: "Show a client-side editable calculator using sum, average or product only; do not invent formulas.", parameters: calculatorSchema, render: Calculator });
   useComponent({ name: "displayMermaid", description: "Draw a safe Mermaid flowchart, sequence or architecture diagram. Use valid Mermaid syntax.", parameters: mermaidSchema, render: Diagram });
