@@ -1,0 +1,23 @@
+[
+ {
+  "shape": "app screen",
+  "theme": "terminal",
+  "axes": "dark/mono/chromatic-green",
+  "hero": "none",
+  "nav": "workspace rail",
+  "footer": "none",
+  "imagery": "signal",
+  "photos": [],
+  "entry": "chat",
+  "fingerprint": "onechat-signal",
+  "sections": [
+   "workspace",
+   "conversation"
+  ],
+  "signature": "responsive point wave",
+  "waived": [],
+  "prompt": "MAKE IT MORE 現代化, 去除 AI 感, 越酷炫越好",
+  "date": "2026-12-12",
+  "mode": "build"
+ }
+]

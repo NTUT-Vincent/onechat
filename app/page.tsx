@@ -1,5 +1,6 @@
 "use client";
 
+import { Signal } from "../components/signal";
 import {
   CopilotKitProvider,
   CopilotChat,
@@ -8,6 +9,7 @@ import {
 } from "@copilotkit/react-core/v2";
 
 import {
+  Activity,
   Asterisk,
   Code2,
   SquarePen,
@@ -47,7 +49,7 @@ function Welcome({
 }) {
   return (
     <div className="welcome">
-      <Asterisk className="welcome-logo" size={48} />
+      <Signal />
       <h1>What can we solve today?</h1>
 
       <div className="welcome-input">{input}</div>
@@ -67,7 +69,7 @@ function Disclaimer() {
 }
 
 export default function Home() {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
   const [session, setSession] = useState(0);
 
   useEffect(() => {
@@ -77,9 +79,9 @@ export default function Home() {
       if (saved === "light" || saved === "dark") {
         setTheme(saved);
       } else if (
-        window.matchMedia("(prefers-color-scheme: dark)").matches
+        window.matchMedia("(prefers-color-scheme: light)").matches
       ) {
-        setTheme("dark");
+        setTheme("light");
       }
     } catch {
       // Continue with the default theme.
@@ -123,12 +125,14 @@ function Workspace({
 }) {
   const [mode, setMode] =
     useState<InteractionMode>("auto");
-  const [sidebar, setSidebar] = useState(true);
+  const [sidebar, setSidebar] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia("(max-width: 768px)").matches) {
-      setSidebar(false);
-    }
+    const narrow = window.matchMedia("(max-width: 768px)");
+    const syncSidebar = () => setSidebar(!narrow.matches);
+    syncSidebar();
+    narrow.addEventListener("change", syncSidebar);
+    return () => narrow.removeEventListener("change", syncSidebar);
   }, []);
   const [notesOpen, setNotesOpen] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -347,7 +351,7 @@ function Workspace({
               </button>
             )}
 
-            <span className="model-name">OneChat</span>
+            {!sidebar && <span className="model-name">OneChat</span>}
 
             <select
               className="interaction-mode"
@@ -367,7 +371,7 @@ function Workspace({
 
           <div className="topbar-right">
             <span className="runtime-status" role="status">
-              <i className={agent.isRunning ? "running" : ""} />
+              <Activity size={16} />
               {!isReady
                 ? "Connecting"
                 : agent.isRunning

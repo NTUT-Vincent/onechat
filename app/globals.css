@@ -1,52 +1,35 @@
-* {
-  box-sizing: border-box;
-}
+/* Hallmark · shape: app screen · genre: atmospheric · theme: Terminal (deal 3/3, seed onechat-f56f·32e353eb·2026-12-12·r0)
+ * nav: workspace rail · signature: responsive signal · states: ready, running, error, notes, code
+ * axes: dark/mono/chromatic-green · posture: committed · contrast: pass · redesign: full · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: hierarchy, grouped controls around one composer */
+@import "./tokens.css";
+@import "./base.css";
 
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-}
-
-body {
-  font-family:
-    -apple-system, BlinkMacSystemFont,
-    "Segoe UI", "Noto Sans TC", sans-serif;
-}
-
-button, textarea {
-  font: inherit;
-}
-
+html, body { height: 100%; overflow-x: clip; }
 .onechat {
-  --page: #faf9f6;
-  --sidebar-bg: #f0efea;
-  --surface: #ffffff;
-  --hover: #e9e7e1;
-  --ink: #262624;
-  --subtle: #77766f;
-  --line: #e2e0da;
-  --brand: #a76546;
-  --on-brand: #ffffff;
-
+  --color-focus: var(--brand);
+  --color-ink: var(--ink);
+  --accent-color: var(--brand);
   color: var(--ink);
   background: var(--page);
   height: 100dvh;
   overflow: hidden;
   color-scheme: light;
+  caret-color: var(--brand);
 }
-
 .onechat.dark {
-  --page: #21211f;
-  --sidebar-bg: #191918;
-  --surface: #2b2b28;
-  --hover: #343431;
-  --ink: #eeede8;
-  --subtle: #aaa9a0;
-  --line: #3b3b36;
-  --brand: #c98c67;
-  --on-brand: #211810;
-
+  --page: var(--color-paper);
+  --sidebar-bg: var(--color-paper-2);
+  --surface: var(--color-paper-3);
+  --hover: var(--color-rule);
+  --ink: var(--terminal-ink);
+  --subtle: var(--color-muted);
+  --line: var(--color-rule);
+  --edge: var(--color-muted);
+  --brand: var(--color-accent);
+  --on-brand: var(--color-accent-ink);
+  --wave: var(--color-accent);
+  --wash: var(--color-accent-wash);
   color-scheme: dark;
 }
 
@@ -83,11 +66,11 @@ button, textarea {
 }
 
 .sidebar {
-  width: 256px;
+  width: 248px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  padding: 20px 14px;
+  padding: 20px var(--space-md);
   background: var(--sidebar-bg);
   border-right: 1px solid var(--line);
 }
@@ -95,8 +78,8 @@ button, textarea {
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 2px 6px 24px;
+  gap: var(--space-xs);
+  padding: var(--space-3xs) var(--space-xs) var(--space-lg);
   font-size: 21px;
   font-weight: 650;
   letter-spacing: -0.7px;
@@ -146,14 +129,14 @@ button, textarea {
 .new-chat {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
   border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--ink);
   background: var(--surface);
   font-weight: 550;
-  margin-bottom: 30px;
+  margin-bottom: 32px;
 }
 
 .new-chat:hover {
@@ -163,11 +146,11 @@ button, textarea {
 .nav-section {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-2xs);
 }
 
 .nav-label {
-  padding: 0 10px 8px;
+  padding: 0 var(--space-sm) var(--space-xs);
   color: var(--subtle);
   font-size: 12px;
   font-weight: 600;
@@ -176,10 +159,10 @@ button, textarea {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-sm);
   width: 100%;
   min-width: 0;
-  padding: 10px;
+  padding: var(--space-sm);
   border-radius: 8px;
   border: 0;
   text-align: left;
@@ -196,7 +179,7 @@ button, textarea {
 .sidebar-footer {
   margin-top: auto;
   border-top: 1px solid var(--line);
-  padding-top: 12px;
+  padding-top: var(--space-sm);
 }
 
 /* Main conversation */
@@ -215,14 +198,14 @@ button, textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 22px;
+  padding: 0 var(--space-lg);
 }
 
 .topbar-left,
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-sm);
 }
 
 .model-name {
@@ -233,21 +216,9 @@ button, textarea {
 .runtime-status {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-xs);
   font-size: 12px;
   color: var(--subtle);
-}
-
-.runtime-status i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--subtle);
-}
-
-.runtime-status i.running {
-  background: var(--brand);
-  animation: pulse 1.5s infinite;
 }
 
 .chat-shell {
@@ -265,7 +236,7 @@ button, textarea {
 }
 
 .chat-shell .copilotKitMessages {
-  padding-inline: clamp(16px, 4vw, 40px);
+  padding-inline: clamp(var(--space-md), 4vw, var(--space-xl));
 }
 
 .chat-shell .copilotKitAssistantMessage {
@@ -292,21 +263,23 @@ button, textarea {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: var(--space-lg);
   padding: 32px 20px;
 }
 
-.welcome-logo {
-  color: var(--brand);
+.signal {
+  width: min(100%, 780px);
+  height: clamp(90px, 20dvh, 176px);
+  color: var(--wave);
 }
 
 .welcome h1 {
-  font-family: Georgia, "Noto Serif TC", serif;
-  font-size: clamp(28px, 4vw, 42px);
-  font-weight: 400;
-  letter-spacing: -1.4px;
+  font-size: 40px;
+  font-weight: 650;
+  max-width: none;
+  letter-spacing: -0.065em;
   text-align: center;
-  margin: 0;
+  margin-bottom: var(--space-sm);
 }
 
 .welcome-input,
@@ -316,7 +289,7 @@ button, textarea {
 }
 
 .disclaimer {
-  padding: 10px;
+  padding: var(--space-sm);
   font-size: 11px;
   color: var(--subtle);
   text-align: center;
@@ -327,9 +300,9 @@ button, textarea {
   align-items: center;
   justify-content: space-between;
   margin: 0 20px;
-  padding: 6px 12px;
+  padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--line);
-  border-left: 3px solid #ba5948;
+  border-color: var(--color-error);
   border-radius: 8px;
   background: var(--surface);
   font-size: 13px;
@@ -348,7 +321,7 @@ button, textarea {
 
 .notes-panel header {
   height: 64px;
-  padding: 0 18px;
+  padding: 0 20px;
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -358,7 +331,7 @@ button, textarea {
 .notes-panel textarea {
   flex: 1;
   width: 100%;
-  padding: 22px;
+  padding: var(--space-lg);
   resize: none;
   border: 0;
   outline: none;
@@ -370,7 +343,7 @@ button, textarea {
 .notes-footer {
   color: var(--subtle);
   font-size: 12px;
-  padding: 16px;
+  padding: var(--space-md);
 }
 
 /* Generative UI */
@@ -379,7 +352,7 @@ button, textarea {
   width: 100%;
   max-width: 680px;
   padding: 20px;
-  margin: 12px 0;
+  margin: var(--space-sm) 0;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
@@ -387,7 +360,7 @@ button, textarea {
 }
 
 .gen-card h3 {
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-md);
   font-size: 17px;
   font-weight: 600;
 }
@@ -401,20 +374,20 @@ button, textarea {
   font-size: 36px;
   font-weight: 600;
   letter-spacing: -1px;
-  padding: 10px 0;
+  padding: var(--space-sm) 0;
 }
 
 .bar-chart {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-md);
 }
 
 .bar-label {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 7px;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
   font-size: 13px;
 }
 
@@ -429,13 +402,13 @@ button, textarea {
   height: 100%;
   background: var(--brand);
   border-radius: inherit;
-  transition: width 0.3s ease;
+
 }
 
 .plan-steps {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -444,7 +417,7 @@ button, textarea {
 .plan-steps li {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: var(--space-md);
 }
 
 .step-number {
@@ -459,7 +432,7 @@ button, textarea {
 }
 
 .plan-steps p {
-  margin: 4px 0 0;
+  margin: var(--space-2xs) 0 0;
   color: var(--subtle);
   font-size: 13px;
 }
@@ -467,13 +440,13 @@ button, textarea {
 .approval-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  margin-top: 18px;
+  gap: var(--space-xs);
+  margin-top: 20px;
 }
 
 .primary-button,
 .secondary-button {
-  padding: 9px 15px;
+  padding: var(--space-xs) var(--space-md);
   border: 1px solid var(--line);
   border-radius: 8px;
 }
@@ -492,10 +465,6 @@ button, textarea {
   display: none;
 }
 
-@keyframes pulse {
-  50% { opacity: 0.35; }
-}
-
 @media (max-width: 768px) {
   .sidebar {
     position: fixed;
@@ -510,23 +479,23 @@ button, textarea {
     inset: 0;
     z-index: 40;
     border: 0;
-    background: #0005;
+    background: var(--overlay);
   }
 
   .notes-panel {
     position: fixed;
     inset: 0 0 0 auto;
     z-index: 60;
-    width: min(360px, 100vw);
+    width: min(360px, 100%);
   }
 
   .topbar {
     height: 56px;
-    padding: 0 12px;
+    padding: 0 var(--space-sm);
   }
 
   .welcome {
-    padding: 20px 12px;
+    padding: 20px var(--space-sm);
   }
 
   .welcome h1 {
@@ -542,44 +511,6 @@ button, textarea {
   .bar-fill {
     transition: none;
   }
-}
-
-/* Adaptive AI Workspace design system */
-
-.onechat {
-  --page: #F6F8FC;
-  --sidebar-bg: #F0F3F9;
-  --surface: #FFFFFF;
-  --hover: #E4EBF8;
-  --ink: #172033;
-  --subtle: #586579;
-  --line: #DCE3EE;
-  --brand: #365EC7;
-  --accent-color: #007C87;
-  --on-brand: #FFFFFF;
-
-  font-family: Inter, "Noto Sans TC",
-    system-ui, sans-serif;
-}
-
-.onechat.dark {
-  --page: #101827;
-  --sidebar-bg: #0C1320;
-  --surface: #192334;
-  --hover: #243249;
-  --ink: #EDF2FA;
-  --subtle: #ADBACE;
-  --line: #30405A;
-  --brand: #91ACFF;
-  --accent-color: #55C5CF;
-  --on-brand: #101827;
-}
-
-.onechat .welcome h1 {
-  font-family: inherit;
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 600;
-  letter-spacing: -0.6px;
 }
 
 .onechat .chat-shell {
@@ -603,12 +534,12 @@ button, textarea {
 .onechat .primary-button,
 .onechat .secondary-button {
   min-height: 40px;
-  transition: background 180ms ease;
+
 }
 
 .interaction-mode {
   min-height: 40px;
-  padding: 0 12px;
+  padding: 0 var(--space-sm);
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
@@ -619,15 +550,15 @@ button, textarea {
 
 .clarification-options {
   display: grid;
-  gap: 8px;
+  gap: var(--space-xs);
 }
 
 .clarification-option {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-sm);
   min-height: 44px;
-  padding: 12px;
+  padding: var(--space-sm);
   border: 1px solid var(--line);
   border-radius: 12px;
   cursor: pointer;
@@ -646,8 +577,8 @@ button, textarea {
 .adaptive-textarea {
   width: 100%;
   min-height: 80px;
-  padding: 12px;
-  margin-top: 16px;
+  padding: var(--space-sm);
+  margin-top: var(--space-md);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -657,12 +588,12 @@ button, textarea {
 
 .decision-matrix {
   display: grid;
-  gap: 16px;
+  gap: var(--space-md);
 }
 
 .weight-control {
   display: grid;
-  gap: 8px;
+  gap: var(--space-xs);
 }
 
 .weight-control > span {
@@ -675,7 +606,7 @@ button, textarea {
 }
 
 .decision-result {
-  padding: 16px;
+  padding: var(--space-md);
   border: 1px solid var(--line);
   border-radius: 12px;
 }
@@ -688,8 +619,8 @@ button, textarea {
 .activity-panel {
   width: calc(100% - 32px);
   max-width: 820px;
-  margin: 8px auto;
-  padding: 16px;
+  margin: var(--space-xs) auto;
+  padding: var(--space-md);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -700,11 +631,11 @@ button, textarea {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-xs);
 }
 
 .activity-panel details {
-  margin-top: 8px;
+  margin-top: var(--space-xs);
 }
 
 .activity-panel ol {
@@ -714,7 +645,7 @@ button, textarea {
 }
 
 .activity-panel li {
-  padding: 6px 0;
+  padding: var(--space-xs) 0;
 }
 
 .activity-panel time {
@@ -725,7 +656,7 @@ button, textarea {
 
 @media (max-width: 768px) {
   .onechat .notes-panel {
-    width: min(400px, 100vw);
+    width: min(400px, 100%);
   }
 
   .interaction-mode {
@@ -756,52 +687,52 @@ button, textarea {
 .code-toolbar {
   height: 64px;
   flex: none;
-  padding: 0 14px;
+  padding: 0 var(--space-md);
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-xs);
 }
-.code-heading, .code-actions { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.code-heading, .code-actions { display: flex; align-items: center; gap: var(--space-xs); min-width: 0; }
 .code-heading strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .code-heading span { font-size: 11px; color: var(--subtle); }
 .code-editor-canvas { flex: 1; min-height: 0; }
 .code-loading { padding: 28px; color: var(--subtle); }
-.code-footer { flex: none; padding: 12px 16px; font-size: 12px; color: var(--subtle); border-top: 1px solid var(--line); }
+.code-footer { flex: none; padding: var(--space-sm) var(--space-md); font-size: 12px; color: var(--subtle); border-top: 1px solid var(--line); }
 
 /* Generative UI — rendered inline in CopilotChat, not the Code Editor */
 .gen-extended { max-width: 760px; }
 .gen-table-scroll { max-width: 100%; overflow-x: auto; }
 .gen-data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.gen-data-table td, .gen-data-table th { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+.gen-data-table td, .gen-data-table th { padding: var(--space-sm) var(--space-sm); text-align: left; border-bottom: 1px solid var(--line); }
 .gen-data-table th { white-space: nowrap; background: var(--hover); }
 .gen-data-table th button { color: var(--ink); background: transparent; border: 0; font-weight: 650; }
 .gen-line-chart { width: 100%; height: auto; }
-.gen-timeline { margin: 0; padding-left: 22px; border-left: 2px solid var(--line); list-style: none; }
-.gen-timeline li { position: relative; padding: 0 0 20px 18px; }
+.gen-timeline { margin: 0; padding-left: var(--space-lg); border-left: 2px solid var(--line); list-style: none; }
+.gen-timeline li { position: relative; padding: 0 0 20px 20px; }
 .gen-timeline li::before { content: ""; position: absolute; left: -28px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--subtle); }
 .gen-timeline li[data-status="done"]::before { background: var(--accent-color); }
 .gen-timeline li[data-status="current"]::before { background: var(--brand); }
-.gen-timeline small { display: block; color: var(--subtle); margin-bottom: 4px; }
+.gen-timeline small { display: block; color: var(--subtle); margin-bottom: var(--space-2xs); }
 .gen-timeline strong { display: block; }
-.gen-timeline p { margin: 6px 0 0; color: var(--subtle); }
-.gen-calculator, .gen-form-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.gen-calculator label, .gen-form-fields label { display: grid; gap: 6px; font-size: 13px; }
+.gen-timeline p { margin: var(--space-xs) 0 0; color: var(--subtle); }
+.gen-calculator, .gen-form-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-md); }
+.gen-calculator label, .gen-form-fields label { display: grid; gap: var(--space-xs); font-size: 13px; }
 .gen-calculator input, .gen-form-fields input, .gen-form-fields select {
-  width: 100%; min-height: 42px; padding: 8px 12px;
+  width: 100%; min-height: 42px; padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--line); border-radius: 10px;
   background: var(--surface); color: var(--ink); font: inherit;
 }
-.gen-calc-total { display: grid; gap: 4px; padding: 14px; margin-bottom: 12px; border-radius: 12px; background: var(--hover); }
+.gen-calc-total { display: grid; gap: var(--space-2xs); padding: var(--space-md); margin-bottom: var(--space-sm); border-radius: 12px; background: var(--hover); }
 .gen-calc-total strong { font-size: 22px; }
 .gen-mermaid { overflow: auto; max-width: 100%; text-align: center; }
 .gen-mermaid svg { max-width: 100%; height: auto; }
-.gen-extended details { font-size: 12px; color: var(--subtle); margin-top: 12px; }
-.gen-extended details pre { overflow-x: auto; padding: 12px; background: var(--hover); }
+.gen-extended details { font-size: 12px; color: var(--subtle); margin-top: var(--space-sm); }
+.gen-extended details pre { overflow-x: auto; padding: var(--space-sm); background: var(--hover); }
 
 @media (max-width: 1024px) {
-  .code-workspace { position: fixed; inset: 0 0 0 auto; width: min(94vw, 700px); min-width: 0; z-index: 35; box-shadow: -8px 0 26px #0002; }
+  .code-workspace { position: fixed; inset: 0 0 0 auto; width: min(94vw, 700px); min-width: 0; z-index: 35; box-shadow: -8px 0 26px var(--shade); }
 }
 @media (max-width: 480px) {
   .code-heading span { display: none; }
@@ -814,8 +745,8 @@ button, textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
 }
 
 .gen-widget-heading h3 {
@@ -830,14 +761,14 @@ button, textarea {
 
 .gen-chart-switch {
   display: flex;
-  padding: 3px;
+  padding: var(--space-2xs);
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--hover);
 }
 
 .gen-chart-switch button {
-  padding: 7px 12px;
+  padding: var(--space-xs) var(--space-sm);
   border: 0;
   border-radius: 7px;
   color: var(--subtle);
@@ -853,15 +784,15 @@ button, textarea {
 .gen-grid-toolbar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
 }
 
 .gen-grid-toolbar > input {
   flex: 1;
   min-width: 0;
   min-height: 40px;
-  padding: 8px 12px;
+  padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--line);
   border-radius: 9px;
   color: var(--ink);
@@ -875,7 +806,7 @@ button, textarea {
 }
 
 .gen-grid-columns summary {
-  padding: 10px;
+  padding: var(--space-sm);
   cursor: pointer;
 }
 
@@ -885,21 +816,21 @@ button, textarea {
   right: 0;
   z-index: 10;
   display: grid;
-  gap: 9px;
+  gap: var(--space-xs);
   min-width: 160px;
   max-height: 240px;
   overflow-y: auto;
-  padding: 14px;
+  padding: var(--space-md);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
-  box-shadow: 0 10px 30px #0002;
+
 }
 
 .gen-grid-columns label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-xs);
   white-space: nowrap;
 }
 
@@ -926,8 +857,8 @@ button, textarea {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 14px;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
   font-size: 12px;
   color: var(--subtle);
 }
@@ -935,12 +866,12 @@ button, textarea {
 .gen-grid-footer > div {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-xs);
 }
 
 .gen-grid-footer button,
 .gen-grid-footer select {
-  padding: 7px 9px;
+  padding: var(--space-xs) var(--space-xs);
   border: 1px solid var(--line);
   border-radius: 7px;
   background: var(--surface);
@@ -948,7 +879,7 @@ button, textarea {
 }
 
 .gen-chart-card details {
-  margin-top: 10px;
+  margin-top: var(--space-sm);
 }
 
 @media (max-width: 560px) {
@@ -960,4 +891,73 @@ button, textarea {
   .gen-echart {
     height: 280px;
   }
+}
+
+.workspace { max-width: 1740px; margin-inline: auto; }
+.brand, .model-name, .runtime-status, .interaction-mode { font-family: var(--font-display); }
+.brand > svg { stroke-width: 3; }
+.topbar { border-bottom: 1px solid var(--line); }
+.nav-item.active { background: var(--wash); color: var(--brand); font-weight: 600; }
+.new-chat { font-size: 14px; border-color: var(--edge); }
+.new-chat:hover, .interaction-mode:hover { background: var(--hover); }
+.onechat button:active:not(:disabled) { transform: translateY(1px); }
+.interaction-mode { cursor: pointer; border-color: var(--edge); border-radius: 6px; }
+.runtime-status svg { color: var(--brand); }
+.welcome { gap: var(--space-md); padding-block: var(--space-lg) 10dvh; }
+.welcome-input, .welcome-suggestions { max-width: 676px; }
+
+.welcome-input :is(textarea, [contenteditable]) { font-size: 16px; }
+.welcome-input:focus-within { --border: var(--brand); }
+.welcome-suggestions > div {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: var(--space-sm);
+  padding: 0; width: 100%;
+}
+.welcome-suggestions button {
+  border-radius: 6px; font-size: 14px; font-weight: 500;
+  padding: var(--space-xs) var(--space-md); color: var(--ink); border: 1px solid var(--line);
+  background: var(--sidebar-bg);
+}
+.welcome-suggestions button:hover { border-color: var(--brand); background: var(--wash); }
+.gen-data-table th button svg { display: inline; margin-inline-start: var(--space-2xs); vertical-align: middle; }
+.main-panel { container-type: inline-size; }
+@container (max-width: 670px) {
+  .welcome h1 { font-size: 29px; }
+  .topbar-left, .topbar-right { gap: var(--space-2xs); }
+  .runtime-status { display: none; }
+  .welcome-suggestions > div { gap: var(--space-xs); }
+  .welcome-suggestions button { padding: var(--space-xs); font-size: 13px; }
+  .interaction-mode { max-width: 100px; padding: 0 var(--space-2xs); }
+}
+@container (max-width: 390px) {
+  .model-name { font-size: 14px; }
+  .welcome h1 { font-size: 24px; }
+}
+@media (max-height: 560px) {
+  .signal { display: none; }
+  .welcome { padding-block: var(--space-sm); }
+}
+.onechat .chat-shell .copilotKitInput {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+  border-radius: 16px;
+}
+.copilotKitInput > [data-layout] {
+  border: 1px solid var(--edge);
+  border-radius: inherit;
+}
+.copilotKitInput:focus-within > [data-layout] { border-color: var(--brand); }
+.onechat .copilotKitInput textarea::placeholder { color: var(--subtle); }
+.onechat .copilotKitInput button {
+  color: var(--ink);
+  background: var(--hover);
+}
+.onechat .copilotKitInput button:hover:not(:disabled) {
+  background: var(--wash);
+  color: var(--brand);
+}
+.onechat .copilotKitInput > [data-layout] > :last-child button {
+  color: var(--on-brand);
+  background: var(--brand);
+  border-radius: 10px;
 }

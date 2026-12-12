@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   flexRender, getCoreRowModel, getFilteredRowModel,
@@ -136,8 +137,8 @@ export function DataGrid({ title, columns, rows }: Props) {
                       : header.column.getIsSorted() === "desc" ? "descending" : "none"}>
                     <button type="button" onClick={header.column.getToggleSortingHandler()}>
                       {flexRender(header.column.columnDef.header, header.getContext())}
-                      {header.column.getIsSorted() === "asc" ? " ↑"
-                        : header.column.getIsSorted() === "desc" ? " ↓" : " ↕"}
+                      {header.column.getIsSorted() === "asc" ? <ArrowUp size={14} />
+                        : header.column.getIsSorted() === "desc" ? <ArrowDown size={14} /> : <ArrowUpDown size={14} />}
                     </button>
                   </th>
                 ))}
