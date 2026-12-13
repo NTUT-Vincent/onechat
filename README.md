@@ -96,3 +96,33 @@ CopilotKit Frontend Tools：
 **測試**：`npm run test:unit` 驗證索引安全策略；GitHub Actions 在 CI 專用 Build 中使用 Playwright 真正操作 PageController 進行頁籤切換和表格搜尋。CI 專用的 `NEXT_PUBLIC_ONECHAT_P1_TEST_HOOK` 不會設在 Vercel Production，正式網站沒有額外測試入口。
 
 **仍需額外驗證**：有 LLM API Key 的端到端測試才能驗證模型是否正確自主選擇這些 Frontend Tools。UI 截圖、SVG 圖表數值、React 深層 State 無法單靠 PageController 獲得。
+
+
+## 引導式智慧製造 Demo（2026-12）
+
+### 新增資料與 MCP
+所有數據均為 **2026-12-13 固定虛構快照**；非即時量測，也不與真實 MES、設備、庫存或 Pokémon 服務連接。
+
+新增 5 個唯讀工具（原 7 個，現共 **12 個**）：
+
+| MCP 工具 | 說明 |
+| --- | --- |
+| `factory_get_equipment_history` | 四條產線各 8 筆小時感測資料，UB-03 另有氣密壓力 |
+| `factory_get_maintenance_records` | 5 筆維護工單及關聯告警 |
+| `factory_get_material_inventory` | 8 筆物料批次／再訂點／補貨提前期 |
+| `factory_get_inspection_records` | 4 筆連結製造批次的 QA 抽驗 |
+| `factory_get_shift_handover` | 5 筆與告警、庫存、維護互相連結的班別交接 |
+
+新增資料集中定義於 `lib/factory-operations.ts`。`GET /api/factory` 的 `operations` 欄位提供 Dashboard 所需的示範摘要；右側智慧報表新增「設備健康」、「物料庫存」並在「品質分析」增加 QA 抽驗。
+
+### 引導式 Copilot
+- 首頁「不知道從哪開始？」提供三個探索按鈕與自訂分析表單。**按下按鈕或送出表單後**，才由既有 CopilotKit Agent 執行。
+- Agent 可使用 `displayNextActions` 建立 2–3 個有上下文的可點擊後續操作；`displayNextActionForm` 建立簡短條件表單。兩者都是新一輪使用者確認後才執行，**不是背景 Agent**。
+- 建議按鈕以 CopilotKit v2 `agent.addMessage(...)` + `copilotkit.runAgent({ agent })` 送出新的對話訊息，沿用既有 MCP、Generative UI 和 PageController 前端工具。
+- 預設 Prompt 在「目前畫面／這張圖／幫我切換頁籤」等情境，優先使用 `getCurrentPageState` 探索頁面；數據型答案仍需 MCP 作為可信示範數據來源。
+- 所有按鈕、表單都只能提出或執行受限制的 AI 分析／UI 操作，沒有真實設備控制與工單寫入權限。
+
+### 驗收
+`npm run test:unit` 驗證資料一致性、跨領域參照及表單輸入；`npm run test:mcp` 驗證全部 12 個 Tool；`npm run test:ui` 驗證新增報表和首頁導覽。GitHub Actions 仍會在 push / PR 自動驗證。
+
+**模型自主呼叫 `displayNextActions`、`displayNextActionForm` 或 PageController 的成功率需在有 LLM API Key 的環境另外進行 Agent 端到端測試**；CI 不包含實際模型回覆。

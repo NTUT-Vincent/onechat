@@ -18,6 +18,15 @@ type Alarm = {
 };
 type Order = { id: string; product: string; quantity: number; completed: number; dueDate: string; status: string };
 type Dashboard = {
+  operations: {
+    maintenance: { id: string; lineId: string; equipmentId: string; priority: string; status: string; category: string; task: string; scheduledAt: string; relatedAlarms: string[]; owner: string; estimatedMinutes: number }[];
+    inventory: { id: string; lineId: string; materialLot: string; material: string; onHand: number; reorderPoint: number; unit: string; leadTimeDays: number; linkedWorkOrder: string; status: string }[];
+    inspections: { id: string; lineId: string; batchId: string; sampled: number; rejected: number; checkpoint: string; disposition: string; inspectedAt: string; inspector: string }[];
+    handover: { id: string; time: string; lineId: string; type: string; note: string; relatedRefs: string[] }[];
+    sensorHighlights: { lineId: string; equipmentId: string; latestTemperatureC: number; latestVibrationMmS: number; vibrationWarning: boolean }[];
+    lowStockCount: number;
+    openMaintenanceCount: number;
+  };
   isDemo: true; sampleDate: string; snapshotId: string; disclaimer: string;
   shift: string; plant: string; production: { planned: number; produced: number; good: number; defects: number };
   oee: number; firstPassYield: number; attainment: number;
@@ -37,7 +46,11 @@ function isValidDemo(value: unknown): value is Dashboard {
     Array.isArray(item.quality?.defects) &&
     typeof item.production?.produced === "number" &&
     typeof item.oee === "number" &&
-    typeof item.firstPassYield === "number";
+    typeof item.firstPassYield === "number" &&
+    Array.isArray(item.operations?.maintenance) &&
+    Array.isArray(item.operations?.inventory) &&
+    Array.isArray(item.operations?.inspections) &&
+    Array.isArray(item.operations?.handover);
 }
 
 function useFactorySnapshot() {
@@ -126,7 +139,7 @@ export function FactoryHighlights({ onOpenReport }: { onOpenReport: () => void }
 
 export function FactoryReportPanel({ onClose }: { onClose: () => void }) {
   const { data, loading, error, reload } = useFactorySnapshot();
-  const [tab, setTab] = useState<"production" | "quality" | "orders">("production");
+  const [tab, setTab] = useState<"production" | "quality" | "equipment" | "materials" | "orders">("production");
 
   return (
     <aside className="factory-report-panel" aria-label="智慧製造報表">
@@ -166,6 +179,8 @@ export function FactoryReportPanel({ onClose }: { onClose: () => void }) {
               {[
                 {id:"production",label:"生產效能"},
                 {id:"quality",label:"品質分析"},
+                {id:"equipment",label:"設備健康"},
+                {id:"materials",label:"物料庫存"},
                 {id:"orders",label:"工單進度"},
               ].map(({id,label}) => (
                 <button key={id} type="button" role="tab" aria-selected={tab===id}
@@ -207,6 +222,64 @@ export function FactoryReportPanel({ onClose }: { onClose: () => void }) {
                       <small>{alarm.id} · {alarm.lineId} · {alarm.detectedAt}</small></div>
                     <strong>{alarm.message}</strong>
                     <p>{alarm.recommendation}</p>
+                  </article>
+                ))}
+                <h3 className="factory-section-title">品質抽驗紀錄</h3>
+                <DataGrid title="批次 QA 抽驗"
+                  columns={["檢驗單","批次","產線","檢驗項目","抽驗","不良","結果"]}
+                  rows={data.operations.inspections.map(item => [
+                    item.id, item.batchId, item.lineId, item.checkpoint,
+                    String(item.sampled), String(item.rejected), item.disposition,
+                  ])} />
+              </div>
+            )}
+
+            {tab === "equipment" && (
+              <div className="factory-report-sections">
+                <div className="factory-ops-summary">
+                  <span>設備保養待完成 <strong>{data.operations.openMaintenanceCount}</strong></span>
+                  <span>振動超過示範警戒值 <strong>{data.operations.sensorHighlights.filter(item => item.vibrationWarning).length}</strong></span>
+                </div>
+                <BarChart title="設備振動比較（mm/s，模擬）"
+                  items={data.operations.sensorHighlights.map(item => ({ label: item.lineId, value: item.latestVibrationMmS }))} />
+                <DataGrid title="設備維護工單"
+                  columns={["維護單","產線","類型","狀態","優先級","預定時間","對應告警"]}
+                  rows={data.operations.maintenance.map(item => [
+                    item.id, item.lineId, item.category, item.status,
+                    item.priority, item.scheduledAt, item.relatedAlarms.join(", ") || "—",
+                  ])} />
+                <h3 className="factory-section-title">班別交接紀錄</h3>
+                {data.operations.handover.map(item => (
+                  <article className="factory-alarm" key={item.id}>
+                    <div><span className="factory-severity factory-severity--info">{item.type}</span>
+                      <small>{item.time} · {item.lineId} · {item.relatedRefs.join(", ")}</small></div>
+                    <strong>{item.note}</strong>
+                  </article>
+                ))}
+                <p className="factory-note">設備歷程可由 Agent 呼叫 factory_get_equipment_history 查詢 8 小時感測快照。</p>
+              </div>
+            )}
+
+            {tab === "materials" && (
+              <div className="factory-report-sections">
+                <div className="factory-ops-summary">
+                  <span>低於再訂點 <strong>{data.operations.lowStockCount} 項</strong></span>
+                  <span>物料批次 <strong>{data.operations.inventory.length} 筆</strong></span>
+                </div>
+                <DataGrid title="材料庫存與補料風險"
+                  columns={["批號","產線","物料","現有量","再訂點","單位","提前期(天)","狀態"]}
+                  rows={data.operations.inventory.map(item => [
+                    item.materialLot, item.lineId, item.material,
+                    String(item.onHand), String(item.reorderPoint), item.unit,
+                    String(item.leadTimeDays), item.status,
+                  ])} />
+                <h3 className="factory-section-title">需要留意的材料</h3>
+                {data.operations.inventory.filter(item => item.status === "低於再訂點").map(item => (
+                  <article className="factory-alarm" key={item.id}>
+                    <div><span className="factory-severity factory-severity--warning">LOW STOCK</span>
+                      <small>{item.lineId} · {item.linkedWorkOrder}</small></div>
+                    <strong>{item.material} · {item.materialLot}</strong>
+                    <p>現有 {item.onHand} {item.unit}／再訂點 {item.reorderPoint} {item.unit}，示範補貨提前期 {item.leadTimeDays} 天。</p>
                   </article>
                 ))}
               </div>

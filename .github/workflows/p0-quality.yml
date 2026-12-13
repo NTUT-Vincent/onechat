@@ -43,7 +43,7 @@ jobs:
           done
           cat /tmp/onechat-next.log
           exit 1
-      - name: MCP HTTP protocol and all seven tools
+      - name: MCP HTTP protocol and all twelve tools
         run: npm run test:mcp
       - name: Browser rendering, charts and grid interaction
         run: npm run test:ui

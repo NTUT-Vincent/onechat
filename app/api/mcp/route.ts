@@ -4,6 +4,10 @@ import {
   getFactoryOverview, getLineDetail, getTrend, getQualityReport,
   listAlarms, listOrders, traceBatch,
 } from "../../../lib/factory-data";
+import {
+  getEquipmentHistory, getMaintenanceRecords, getMaterialInventory,
+  getInspectionRecords, getShiftHandover,
+} from "../../../lib/factory-operations";
 
 /**
  * Real, stateless, read-only Streamable HTTP MCP endpoint.
@@ -71,6 +75,36 @@ const handler = createMcpHandler(() => {
     description: "Look up a synthetic Poké Ball batch ID, material lot, inspection record and production status. Example: LOT-UB-1203.",
     inputSchema: z.object({ batch_id: z.string().min(3).max(80) }),
   }, async ({ batch_id }) => result(traceBatch(batch_id)));
+
+  server.registerTool("factory_get_equipment_history", {
+    title: "設備感測歷程（模擬）",
+    description: "Read 8 hourly synthetic equipment temperature, vibration and optional UB-03 seal pressure readings. For troubleshooting, correlate with alarms but do not assert causation.",
+    inputSchema: z.object({ line_id: lineId }),
+  }, async ({ line_id }) => result(getEquipmentHistory(line_id)));
+
+  server.registerTool("factory_get_maintenance_records", {
+    title: "設備維護工單（模擬）",
+    description: "Read synthetic scheduled and open maintenance records, owners, alarms and estimated minutes. Read-only.",
+    inputSchema: z.object({ line_id: lineId.optional() }),
+  }, async ({ line_id }) => result(getMaintenanceRecords(line_id)));
+
+  server.registerTool("factory_get_material_inventory", {
+    title: "物料庫存（模擬）",
+    description: "Read synthetic material lots, reorder points, low-stock signals, linked work orders and supplier lead times.",
+    inputSchema: z.object({ line_id: lineId.optional() }),
+  }, async ({ line_id }) => result(getMaterialInventory(line_id)));
+
+  server.registerTool("factory_get_inspection_records", {
+    title: "QA 抽驗紀錄（模擬）",
+    description: "Read synthetic QA sample counts and reject counts associated with known production batch IDs.",
+    inputSchema: z.object({ line_id: lineId.optional() }),
+  }, async ({ line_id }) => result(getInspectionRecords(line_id)));
+
+  server.registerTool("factory_get_shift_handover", {
+    title: "班別交接與待辦（模擬）",
+    description: "Read synthetic manufacturing shift handover notes tied to alarms, maintenance, batches and inventory.",
+    inputSchema: z.object({ line_id: lineId.optional() }),
+  }, async ({ line_id }) => result(getShiftHandover(line_id)));
 
   return server;
 });

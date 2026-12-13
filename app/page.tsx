@@ -1,6 +1,7 @@
 "use client";
 
 import { FactoryHighlights, FactoryReportPanel } from "../components/factory-report";
+import { GuidedWelcomeActions, GuidedAgentTools } from "../components/guided-actions";
 import {
   CopilotKitProvider,
   CopilotChat,
@@ -64,6 +65,7 @@ function Welcome({
       <FactoryHighlights onOpenReport={() => openReport?.()} />
       <div className="welcome-input">{input}</div>
       <div className="welcome-suggestions">{suggestionView}</div>
+      <GuidedWelcomeActions />
     </div>
   );
 }
@@ -169,20 +171,20 @@ function Workspace({
     available: "before-first-message",
     suggestions: [
       {
-        title: "工廠戰情",
-        message: "請使用 factory_get_overview MCP 工具取得模擬工廠的班別產量、OEE、一次良率與產線狀態。用 displayMetric / displayBarChart 產生互動智慧報表，指出最值得關注的產線。所有數據標註為 Demo。",
+        title: "AI 製造導覽",
+        message: "我是第一次使用智慧製造系統。請使用 factory_get_overview 與 factory_list_alarms 查詢模擬工廠的 OEE、一次良率與設備風險；必要時用 openFactoryReport 和 getCurrentPageState 讀取目前畫面。呈現有依據的戰情摘要，最後用 displayNextActions 提供 2 至 3 個可點擊的下一步。",
       },
       {
-        title: "品質分析",
-        message: "請使用 factory_get_quality_report 和 factory_list_alarms 查詢示範品質與告警資料，建立不良原因 Pareto 圖（displayBarChart）及異常重點表格（displayDataTable），提出 3 個可驗證的改善方向。勿捏造數字。",
+        title: "異常診斷",
+        message: "請使用 factory_get_quality_report、factory_get_inspection_records、factory_get_equipment_history 與 factory_list_alarms 探索 UB-03 的模擬品質問題，整理氣密不良和設備振動的關聯線索。給出可驗證的檢查順序、互動圖表與可點擊的後續選項。",
       },
       {
-        title: "產量趨勢",
-        message: "請呼叫 factory_get_throughput_trend（daily）取得近 7 班的模擬產量資料，使用 displayLineChart 畫出趨勢，分析產線是否有產能瓶頸，清楚說明這不是即時 MES 資料。",
+        title: "設備歷程",
+        message: "請使用 factory_get_equipment_history 查詢 UB-03 連續 8 小時的溫度、振動和封裝壓力示範歷程；使用 displayLineChart 畫出振動趨勢，與 factory_get_maintenance_records 的維護紀錄做關聯，但不要將相關性當成已證實的根因。提供下一步操作。",
       },
       {
-        title: "工單風險",
-        message: "請呼叫 factory_list_orders 查詢示範工單，利用 displayDataTable 製作可篩選、可排序的工單進度報表，找出風險訂單並說明原因。不得假裝有真實工單。",
+        title: "物料與交期",
+        message: "請先用 openFactoryReport、getCurrentPageState 讀取畫面並切到「工單進度」，再用 factory_list_orders 與 factory_get_material_inventory 比較模擬工單的交期和低庫存風險。用互動表格整理證據，提供可點擊的下一步。",
       },
     ],
   });
@@ -228,6 +230,7 @@ function Workspace({
   return (
     <main className="workspace">
       <GenerativeUITools />
+      <GuidedAgentTools />
       <AdaptiveTools mode={mode} />
       <PageAgentTools reportOpen={reportOpen} onOpenReport={openFactoryReport} />
       <AgentTools

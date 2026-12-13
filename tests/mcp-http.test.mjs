@@ -11,6 +11,11 @@ const expected = [
   "factory_list_alarms",
   "factory_list_orders",
   "factory_trace_batch",
+  "factory_get_equipment_history",
+  "factory_get_maintenance_records",
+  "factory_get_material_inventory",
+  "factory_get_inspection_records",
+  "factory_get_shift_handover",
 ];
 
 async function demoDashboard() {
@@ -49,9 +54,13 @@ test("HTTP dashboard contract: read-only synthetic shared dataset", { timeout: 2
   assert.equal(value.quality.rejects, value.production.defects);
   assert.ok(value.alarms.length > 0);
   assert.ok(value.orders.length > 0);
+  assert.equal(value.operations.maintenance.length, 5);
+  assert.equal(value.operations.inventory.length, 8);
+  assert.equal(value.operations.inspections.length, 4);
+  assert.equal(value.operations.lowStockCount, 2);
 });
 
-test("MCP handshake, tool discovery and all seven tool calls", { timeout: 90_000 }, async () => {
+test("MCP handshake, tool discovery and all twelve tool calls", { timeout: 90_000 }, async () => {
   const client = await connectMcp();
   try {
     const listed = await client.listTools();
@@ -67,6 +76,11 @@ test("MCP handshake, tool discovery and all seven tool calls", { timeout: 90_000
     const alarms = requireDemo(await client.callTool({ name: "factory_list_alarms", arguments: { severity: "critical" } }));
     const orders = requireDemo(await client.callTool({ name: "factory_list_orders", arguments: {} }));
     const trace = requireDemo(await client.callTool({ name: "factory_trace_batch", arguments: { batch_id: "LOT-UB-1203" } }));
+    const history = requireDemo(await client.callTool({ name: "factory_get_equipment_history", arguments: { line_id: "UB-03" } }));
+    const maintenance = requireDemo(await client.callTool({ name: "factory_get_maintenance_records", arguments: { line_id: "UB-03" } }));
+    const inventory = requireDemo(await client.callTool({ name: "factory_get_material_inventory", arguments: {} }));
+    const qa = requireDemo(await client.callTool({ name: "factory_get_inspection_records", arguments: {} }));
+    const handover = requireDemo(await client.callTool({ name: "factory_get_shift_handover", arguments: { line_id: "UB-03" } }));
     const dashboard = await demoDashboard();
 
     assert.equal(overview.production.produced, dashboard.production.produced);
@@ -78,6 +92,12 @@ test("MCP handshake, tool discovery and all seven tool calls", { timeout: 90_000
     assert.ok(alarms.alarms.every(item => item.severity === "critical"));
     assert.ok(orders.orders.length > 0);
     assert.equal(trace.batch.id, "LOT-UB-1203");
+    assert.equal(history.readings.length, 8);
+    assert.ok(maintenance.records.some(item => item.id === "MT-401"));
+    assert.equal(inventory.lowStockCount, 2);
+    assert.equal(qa.inspections.length, 4);
+    assert.ok(handover.notes.some(item => item.relatedRefs.includes("AL-241")));
+    assert.equal(dashboard.operations.inventory.length, inventory.items.length);
   } finally {
     await client.close();
   }
