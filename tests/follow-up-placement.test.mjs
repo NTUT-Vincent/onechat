@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { followUpAtAssistantEnd } from "../lib/follow-up-placement.ts";
+
+const action = {
+  id: "tool-action-1", type: "function",
+  function: { name: "displayNextActions", arguments: JSON.stringify({
+    title: "查看物料風險", reason: "UB-03 氣密風險與物料批次需要關聯",
+    actions: [{ label: "檢查物料", description: "核對 O-ring", prompt: "請使用 MCP 檢查 MAT-SEAL-310。" }],
+  }) },
+};
+const form = {
+  id: "tool-form-1", type: "function",
+  function: { name: "displayNextActionForm", arguments: JSON.stringify({
+    title: "選擇產線", description: "確認需要追查的產線", task: "分析設備",
+    fields: [{ name: "line", label: "產線", type: "select", options: ["UB-03"] }],
+  }) },
+};
+
+test("tool-called-first suggestions move to last assistant fragment", () => {
+  const messages = [
+    { id: "user-1", role: "user", content: "分析設備" },
+    { id: "assistant-1", role: "assistant", toolCalls: [action] },
+    { id: "tool-1", role: "tool", toolCallId: action.id, content: "{}" },
+    { id: "assistant-2", role: "assistant", content: "設備分析：UB-03 振動偏高。" },
+  ];
+  assert.equal(followUpAtAssistantEnd(messages, "assistant-1"), null);
+  const match = followUpAtAssistantEnd(messages, "assistant-2");
+  assert.equal(match?.name, "displayNextActions");
+  assert.equal(match?.args.title, "查看物料風險");
+});
+
+test("suggestions stay scoped to their own user turn and don't leak", () => {
+  const messages = [
+    { id: "user-1", role: "user" },
+    { id: "assistant-1", role: "assistant", toolCalls: [action] },
+    { id: "assistant-2", role: "assistant", content: "第一輪的回答。" },
+    { id: "user-2", role: "user" },
+    { id: "assistant-3", role: "assistant", content: "第二輪未提供建議。" },
+  ];
+  assert.equal(followUpAtAssistantEnd(messages, "assistant-2")?.name, "displayNextActions");
+  assert.equal(followUpAtAssistantEnd(messages, "assistant-3"), null);
+});
+
+test("when an optional form comes later, only the latest follow-up renders", () => {
+  const messages = [
+    { id: "user", role: "user" },
+    { id: "a1", role: "assistant", toolCalls: [action] },
+    { id: "a2", role: "assistant", toolCalls: [form] },
+    { id: "a3", role: "assistant", content: "分析完成。" },
+  ];
+  assert.equal(followUpAtAssistantEnd(messages, "a3")?.name, "displayNextActionForm");
+  assert.equal(followUpAtAssistantEnd(messages, "a2"), null);
+});
+
+test("malformed or incomplete streamed tool arguments do not render", () => {
+  const messages = [
+    { id: "u", role: "user" },
+    { id: "a1", role: "assistant", toolCalls: [{
+      id: "partial", type: "function",
+      function: { name: "displayNextActions", arguments: '{"title":' },
+    }] },
+    { id: "a2", role: "assistant", content: "尚未完成。" },
+  ];
+  assert.equal(followUpAtAssistantEnd(messages, "a2"), null);
+  assert.equal(followUpAtAssistantEnd(messages, "missing"), null);
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import { FactoryHighlights, FactoryReportPanel } from "../components/factory-report";
-import { GuidedWelcomeActions, GuidedAgentTools } from "../components/guided-actions";
+import { GuidedWelcomeActions, GuidedAgentTools, AssistantMessageWithFollowUps } from "../components/guided-actions";
 import {
   CopilotKitProvider,
   CopilotChat,
@@ -441,6 +441,7 @@ function Workspace({
             }}
             messageView={{
               toolCallDisplay: "turn",
+              assistantMessage: AssistantMessageWithFollowUps,
             }}
             onError={() =>
               setError(

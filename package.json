@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:unit": "node --experimental-strip-types --test tests/factory-data.test.mjs tests/page-dom-policy.test.mjs tests/factory-operations.test.mjs",
+    "test:unit": "node --experimental-strip-types --test tests/factory-data.test.mjs tests/page-dom-policy.test.mjs tests/factory-operations.test.mjs tests/follow-up-placement.test.mjs",
     "test:mcp": "node --test tests/mcp-http.test.mjs",
     "test:ui": "playwright test"
   },

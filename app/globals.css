@@ -1297,3 +1297,14 @@ html, body { height: 100%; overflow-x: clip; }
 .guided-fields input:focus-visible, .guided-fields select:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 .guided-submit { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 14px; }
 @media (max-width: 650px) { .guided-welcome { padding-inline: 6px; } .guided-welcome-actions { justify-content: flex-start; } .guided-welcome-button { font-size: 10px; } }
+
+/* AI next-step actions appear after their assistant turn, never above its text. */
+.guided-suggestion-tail {
+  width: 100%;
+  min-width: 0;
+  max-width: 720px;
+  margin-top: 12px;
+  margin-bottom: 16px;
+}
+.guided-suggestion-tail .guided-next-card,
+.guided-suggestion-tail .guided-form { width: 100%; margin: 0; }

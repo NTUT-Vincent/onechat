@@ -126,3 +126,10 @@ CopilotKit Frontend Tools：
 `npm run test:unit` 驗證資料一致性、跨領域參照及表單輸入；`npm run test:mcp` 驗證全部 12 個 Tool；`npm run test:ui` 驗證新增報表和首頁導覽。GitHub Actions 仍會在 push / PR 自動驗證。
 
 **模型自主呼叫 `displayNextActions`、`displayNextActionForm` 或 PageController 的成功率需在有 LLM API Key 的環境另外進行 Agent 端到端測試**；CI 不包含實際模型回覆。
+
+
+## 建議下一步的訊息位置
+
+`displayNextActions` / `displayNextActionForm` 即使由 Agent 在回答正文之前呼叫，也**固定渲染在該輪助手最後一段文字之後**。透過 `messageView.assistantMessage` slot 的 `AssistantMessageWithFollowUps`，保留 CopilotKit 原生 Markdown、圖表及工具呈現；只有下一步工具的原始內嵌渲染改成隱藏，再依據每輪的 `toolCalls` 顯示一個最新的後續建議。
+
+為避免在串流過程先出現建議卡片，僅當目前這輪 Agent 執行結束時才顯示。歷史輪次的建議仍維持各自位置。`tests/follow-up-placement.test.mjs` 驗證多段訊息／不同輪次的排序；`tests/ui/follow-up-placement.spec.mjs` 透過 CI 專用工具注入模擬工具呼叫，檢查真實聊天畫面的建議卡片位於正文下方。

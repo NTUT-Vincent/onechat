@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import {
-  useAgent, useCopilotKit, useComponent,
+  CopilotChatAssistantMessage, useAgent, useCopilotKit, useComponent,
 } from "@copilotkit/react-core/v2";
 import { ArrowRight, ClipboardList, Sparkles } from "lucide-react";
 import { z } from "zod";
 import { buildGuidedRequest, type GuidedField } from "../lib/guided-action-prompts";
+import { followUpAtAssistantEnd } from "../lib/follow-up-placement";
 
 const nextActionsSchema = z.object({
   title: z.string().min(1).max(70),
@@ -197,7 +198,68 @@ export function GuidedWelcomeActions() {
   );
 }
 
+/**
+ * Preserve CopilotKit's regular assistant Markdown, tool calls, toolbar and
+ * streaming UI. Render only optional follow-ups AFTER the entire assistant
+ * turn instead of wherever the model happened to call the component tool.
+ * Earlier turns retain their own follow-up controls.
+ */
+export function AssistantMessageWithFollowUps(
+  props: ComponentProps<typeof CopilotChatAssistantMessage>
+) {
+  const { agent } = useAgent({ agentId: "default" });
+  const messages = props.messages?.length ? props.messages : agent.messages;
+  const suggestion = followUpAtAssistantEnd(messages, props.message.id);
+
+  const currentIndex = messages.findLastIndex(
+    message => message.id === props.message.id
+  );
+  const hasNewerUserMessage = currentIndex >= 0 && messages
+    .slice(currentIndex + 1)
+    .some(message => message.role === "user");
+  const stillGeneratingThisTurn = agent.isRunning && !hasNewerUserMessage;
+
+  let renderedSuggestion: ReactNode = null;
+  if (suggestion && !stillGeneratingThisTurn) {
+    if (suggestion.name === "displayNextActions") {
+      const parsed = nextActionsSchema.safeParse(suggestion.args);
+      if (parsed.success) renderedSuggestion = <NextActionsCard {...parsed.data} />;
+    } else {
+      const parsed = guidedFormSchema.safeParse(suggestion.args);
+      if (parsed.success) {
+        renderedSuggestion = <GuidedNextForm
+          key={JSON.stringify(parsed.data.fields)}
+          {...parsed.data}
+        />;
+      }
+    }
+  }
+
+  if (!renderedSuggestion) return <CopilotChatAssistantMessage {...props} />;
+
+  return (
+    <>
+      <CopilotChatAssistantMessage {...props} />
+      <div className="guided-suggestion-tail" data-testid="assistant-follow-up">
+        {renderedSuggestion}
+      </div>
+    </>
+  );
+}
+
 export function GuidedAgentTools() {
+  const { agent } = useAgent({ agentId: "default" });
+
+  // CI-only seam to test actual CopilotChat ordering without an LLM key.
+  // The conditional is compile-time false on the production Vercel bundle.
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_ONECHAT_P1_TEST_HOOK !== "1") return;
+    const host = window as Window & {
+      __onechatGuidedTest?: (messages: Parameters<typeof agent.setMessages>[0]) => void;
+    };
+    host.__onechatGuidedTest = messages => agent.setMessages(messages);
+    return () => { delete host.__onechatGuidedTest; };
+  }, [agent]);
   useComponent({
     name: "displayNextActions",
     description:
@@ -206,12 +268,9 @@ export function GuidedAgentTools() {
       "Ground each suggestion in inspected page context or actual MCP demo results. " +
       "Never claim actions already executed; do not produce destructive recommendations.",
     parameters: nextActionsSchema,
-    render: (props) => {
-      const parsed = nextActionsSchema.safeParse(props);
-      return parsed.success
-        ? <NextActionsCard {...parsed.data} />
-        : <div className="gen-card">正在整理適合的下一步…</div>;
-    },
+    // Tool calls can precede the final text. The assistant-message slot
+    // renders the completed suggestion only after that text.
+    render: () => null,
   });
 
   useComponent({
@@ -222,12 +281,9 @@ export function GuidedAgentTools() {
       "foreground run; never auto-submit. Only display if user choices materially " +
       "improve the next analysis. Use short safe field names and clear options.",
     parameters: guidedFormSchema,
-    render: (props) => {
-      const parsed = guidedFormSchema.safeParse(props);
-      return parsed.success
-        ? <GuidedNextForm key={JSON.stringify(parsed.data.fields)} {...parsed.data} />
-        : <div className="gen-card">正在準備可選的分析表單…</div>;
-    },
+    // Tool calls can precede the final text. The assistant-message slot
+    // renders the completed suggestion only after that text.
+    render: () => null,
   });
 
   return null;
