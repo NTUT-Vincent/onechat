@@ -33,6 +33,7 @@ import {
 } from "react";
 
 import { AgentTools } from "../components/agent-tools";
+import { PageAgentTools } from "../components/page-agent-tools";
 import { CodeWorkspace, type CodeFile } from "../components/code-workspace";
 import { GenerativeUITools } from "../components/generative-ui-tools";
 import {
@@ -228,6 +229,7 @@ function Workspace({
     <main className="workspace">
       <GenerativeUITools />
       <AdaptiveTools mode={mode} />
+      <PageAgentTools reportOpen={reportOpen} onOpenReport={openFactoryReport} />
       <AgentTools
         theme={theme}
         setTheme={setTheme}

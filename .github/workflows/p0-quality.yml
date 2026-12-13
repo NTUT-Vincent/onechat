@@ -1,4 +1,4 @@
-name: P0 — Manufacturing Demo Quality Gate
+name: P0 + P1 — Manufacturing Demo Quality Gate
 
 on:
   push:
@@ -16,6 +16,8 @@ jobs:
     env:
       P0_BASE_URL: http://127.0.0.1:3000
       NEXT_TELEMETRY_DISABLED: "1"
+      # Test-only window bridge for Playwright; never enabled in Vercel production.
+      NEXT_PUBLIC_ONECHAT_P1_TEST_HOOK: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

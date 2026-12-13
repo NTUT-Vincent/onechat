@@ -23,7 +23,7 @@ const mcpUrl = process.env.MOCK_FACTORY_MCP_URL ||
 const agent = new BuiltInAgent({
   model: process.env.LLM_MODEL || "google:gemini-3.5-flash-lite",
   prompt: interactionPolicy,
-  maxSteps: 7,
+  maxSteps: 12,
   mcpServers: [{ type: "http", url: mcpUrl }],
 });
 

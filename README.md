@@ -76,3 +76,23 @@ CI: GitHub Actions 的 `.github/workflows/p0-quality.yml` 會在 push / PR 執�
 報表 API `GET /api/factory` 具有 10 秒逾時、合成資料欄位驗證與可見的重試按鈕。因為是固定快照，重新讀取不代表取得新的現場數據。
 
 **驗證邊界**：CI 的 MCP 工具測試使用正式的 MCP Client Protocol 驗證傳輸、工具列舉、參數與資料一致性；UI 測試使用 Chromium 驗證圖表與資料表互動。由於 CI 沒有 LLM provider 憑證，CI 不會真正呼叫 LLM，也不保證 Agent 在每次對話都會使用指定工具。需在有 API Key 的部署環境額外執行 Agent 端到端測試。
+
+## P1：PageController 與現有 CopilotKit Agent 整合（方案 B）
+
+方案 B **不建立第二個 LLM Agent**。`@page-agent/page-controller@1.12.4` 僅擷取、標記 DOM 並執行安全的 UI 操作，仍由現有 CopilotKit Agent 推理和呼叫工具。
+
+CopilotKit Frontend Tools：
+- `openFactoryReport`：打開智慧報表
+- `getCurrentPageState`：回傳最新 DOM 快照、允許的控制項索引、`snapshotId`，以及部分報表可見文字
+- `clickPageElement`：安全的頁籤、圖表切換、表格排序／分頁／欄位開關
+- `inputPageText`：僅限智慧報表搜尋框
+- `selectPageOption`：僅限表格分頁大小
+
+**安全邊界**：只允許操作 `.factory-report-panel` 中指定種類的控制項。不能點新對話、導覽連結、Chat 輸入框、匯出按鈕、Notes 或 Monaco。每次快照的索引必須和 `snapshot_id` 一起使用，逾時、切換頁籤或重用舊索引都會拒絕。沒有任意 JavaScript 執行 API，也沒有控制真實製造設備的權限。
+
+**手動驗證 Prompt**：
+> 「請先開啟智慧製造報表，再使用 getCurrentPageState 讀取目前畫面，切換到工單進度，搜尋 WO-2026-803，並告訴我目前顯示了哪些工單。每個操作都要使用剛取得的 snapshot_id 與索引。」
+
+**測試**：`npm run test:unit` 驗證索引安全策略；GitHub Actions 在 CI 專用 Build 中使用 Playwright 真正操作 PageController 進行頁籤切換和表格搜尋。CI 專用的 `NEXT_PUBLIC_ONECHAT_P1_TEST_HOOK` 不會設在 Vercel Production，正式網站沒有額外測試入口。
+
+**仍需額外驗證**：有 LLM API Key 的端到端測試才能驗證模型是否正確自主選擇這些 Frontend Tools。UI 截圖、SVG 圖表數值、React 深層 State 無法單靠 PageController 獲得。

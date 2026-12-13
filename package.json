@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:unit": "node --experimental-strip-types --test tests/factory-data.test.mjs",
+    "test:unit": "node --experimental-strip-types --test tests/factory-data.test.mjs tests/page-dom-policy.test.mjs",
     "test:mcp": "node --test tests/mcp-http.test.mjs",
     "test:ui": "playwright test"
   },
@@ -23,7 +23,8 @@
     "mermaid": "^12.4.1",
     "@tanstack/react-table": "^8.21.3",
     "echarts": "^6.1.0",
-    "@modelcontextprotocol/server": "^2.0.0"
+    "@modelcontextprotocol/server": "^2.0.0",
+    "@page-agent/page-controller": "^1.12.4"
   },
   "devDependencies": {
     "typescript": "^5.0.0",
