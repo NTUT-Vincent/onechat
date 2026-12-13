@@ -129,8 +129,17 @@ export function getTrend(lineId?: LineId, period: "daily" | "hourly" = "daily") 
   if (period === "hourly") {
     const hourLabels = ["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00"];
     const shift = lineId ? (productionLines.find(l => l.id === lineId)!.produced) : getFactoryOverview().production.produced;
-    const shares = [0.115,0.132,0.124,0.130,0.102,0.133,0.140,0.124];
-    return annotate({ period, lineId: lineId ?? "ALL", unit: "顆／時", points: hourLabels.map((label, i) => ({ label, value: i===7 ? shift-Math.round(shift*shares.slice(0,7).reduce((a,b)=>a+b,0)) : Math.round(shift*shares[i]) })) });
+    const shares = [0.115, 0.132, 0.124, 0.130, 0.102, 0.133, 0.140];
+    // Round each earlier hour individually. Assign the exact remainder to
+    // the final hour so hourly output ALWAYS reconciles to the shift total.
+    const hourly = shares.map(share => Math.round(shift * share));
+    hourly.push(shift - hourly.reduce((sum, count) => sum + count, 0));
+    return annotate({
+      period,
+      lineId: lineId ?? "ALL",
+      unit: "顆／時",
+      points: hourLabels.map((label, i) => ({ label, value: hourly[i] })),
+    });
   }
   return annotate({
     period,
