@@ -204,7 +204,7 @@ export function GuidedWelcomeActions() {
  * turn instead of wherever the model happened to call the component tool.
  * Earlier turns retain their own follow-up controls.
  */
-export function AssistantMessageWithFollowUps(
+function AssistantMessageWithFollowUpsBase(
   props: ComponentProps<typeof CopilotChatAssistantMessage>
 ) {
   const { agent } = useAgent({ agentId: "default" });
@@ -246,6 +246,14 @@ export function AssistantMessageWithFollowUps(
     </>
   );
 }
+
+// The CopilotKit slot type requires the same compound/static subcomponents
+// as CopilotChatAssistantMessage (MarkdownRenderer, Toolbar, etc.).
+// Reuse the official statics rather than bypassing its type contract.
+export const AssistantMessageWithFollowUps = Object.assign(
+  AssistantMessageWithFollowUpsBase,
+  CopilotChatAssistantMessage
+);
 
 export function GuidedAgentTools() {
   const { agent } = useAgent({ agentId: "default" });
