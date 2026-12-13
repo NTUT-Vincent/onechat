@@ -256,18 +256,18 @@ export const AssistantMessageWithFollowUps = Object.assign(
 );
 
 export function GuidedAgentTools() {
-  const { agent } = useAgent({ agentId: "default" });
+  const { agent, isReady } = useAgent({ agentId: "default" });
 
   // CI-only seam to test actual CopilotChat ordering without an LLM key.
   // The conditional is compile-time false on the production Vercel bundle.
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_ONECHAT_P1_TEST_HOOK !== "1") return;
+    if (process.env.NEXT_PUBLIC_ONECHAT_P1_TEST_HOOK !== "1" || !isReady) return;
     const host = window as Window & {
       __onechatGuidedTest?: (messages: Parameters<typeof agent.setMessages>[0]) => void;
     };
     host.__onechatGuidedTest = messages => agent.setMessages(messages);
     return () => { delete host.__onechatGuidedTest; };
-  }, [agent]);
+  }, [agent, isReady]);
   useComponent({
     name: "displayNextActions",
     description:
