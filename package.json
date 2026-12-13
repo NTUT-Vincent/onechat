@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:unit": "node --experimental-strip-types --test tests/factory-data.test.mjs",
+    "test:mcp": "node --test tests/mcp-http.test.mjs",
+    "test:ui": "playwright test"
   },
   "dependencies": {
     "@copilotkit/react-core": "latest",
@@ -26,6 +29,8 @@
     "typescript": "^5.0.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0"
+    "@types/react-dom": "^19.0.0",
+    "@modelcontextprotocol/client": "^2.0.0",
+    "@playwright/test": "^1.58.0"
   }
 }

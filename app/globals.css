@@ -1253,3 +1253,10 @@ html, body { height: 100%; overflow-x: clip; }
   .factory-mini-kpis > div { padding: 9px; }
   .factory-mini-kpis strong { font-size: 15px; }
 }
+
+/* P0 — report loading/retry controls, preserving existing design tokens */
+.factory-highlight-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.factory-highlight-foot .factory-demo-footnote { margin-top: 7px; }
+.factory-retry { padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--brand); font-size: 11px; }
+.factory-retry:hover { background: var(--hover); }
+.factory-report-state .secondary-button { margin-inline-start: auto; }

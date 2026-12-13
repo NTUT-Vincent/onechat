@@ -56,3 +56,23 @@ MCP Tools:
 資料唯一來源為 `lib/factory-data.ts`。`GET /api/factory` 提供 Dashboard JSON，`POST /api/mcp` 提供給 AI 使用的真實 MCP 協定介面；兩者共用同一份模擬資料，不會出現前後端不一致。現有 CopilotKit `displayMetric / displayBarChart / displayLineChart / displayDataTable` 等工具保留，可直接渲染 MCP 工具回傳的數據。
 
 這個示範沒有背景 Agent、排程工作、設備控制或真實 API 存取。MCP 工具只做讀取。
+
+## P0 自動化測試與失敗復原
+
+執行環境：Node.js 22。此專案使用測試資料，不需真實設備或 MES。
+
+```bash
+npm install
+npm run test:unit      # synthetic data invariants
+npm run build          # Next.js + TypeScript
+npm run start &        # production server at http://localhost:3000
+npm run test:mcp       # MCP handshake + all seven read-only tools
+npx playwright install chromium
+npm run test:ui        # real browser: homepage, tabs, chart and grid
+```
+
+CI: GitHub Actions 的 `.github/workflows/p0-quality.yml` 會在 push / PR 執行以上測試，失敗時附上 Playwright 報告與 Next.js 日誌。
+
+報表 API `GET /api/factory` 具有 10 秒逾時、合成資料欄位驗證與可見的重試按鈕。因為是固定快照，重新讀取不代表取得新的現場數據。
+
+**驗證邊界**：CI 的 MCP 工具測試使用正式的 MCP Client Protocol 驗證傳輸、工具列舉、參數與資料一致性；UI 測試使用 Chromium 驗證圖表與資料表互動。由於 CI 沒有 LLM provider 憑證，CI 不會真正呼叫 LLM，也不保證 Agent 在每次對話都會使用指定工具。需在有 API Key 的部署環境額外執行 Agent 端到端測試。

@@ -27,24 +27,60 @@ type Dashboard = {
   alarms: Alarm[]; orders: Order[];
 };
 
+function isValidDemo(value: unknown): value is Dashboard {
+  if (typeof value !== "object" || value === null) return false;
+  const item = value as Partial<Dashboard>;
+  return item.isDemo === true &&
+    typeof item.snapshotId === "string" &&
+    Array.isArray(item.lines) && Array.isArray(item.trend) &&
+    Array.isArray(item.alarms) && Array.isArray(item.orders) &&
+    Array.isArray(item.quality?.defects) &&
+    typeof item.production?.produced === "number" &&
+    typeof item.oee === "number" &&
+    typeof item.firstPassYield === "number";
+}
+
 function useFactorySnapshot() {
   const [data, setData] = useState<Dashboard | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [refresh, setRefresh] = useState(0);
+
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
     setLoading(true);
-    fetch("/api/factory", { cache: "no-store" })
-      .then((r) => { if (!r.ok) throw new Error("資料服務未回應"); return r.json(); })
-      .then((value: Dashboard) => {
+    setError("");
+
+    fetch("/api/factory", { cache: "no-store", signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("資料服務回應異常 (HTTP " + response.status + ")");
+        return response.json();
+      })
+      .then((value: unknown) => {
+        if (!isValidDemo(value)) throw new Error("資料格式不符合示範工廠規格");
+        if (active) setData(value);
+      })
+      .catch((cause: unknown) => {
         if (!active) return;
-        setData(value);
-        setError("");
-      }).catch(() => { if (active) setError("無法載入示範工廠資料。"); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+        setData(null);
+        setError(controller.signal.aborted
+          ? "載入示範資料逾時，請重新整理資料。"
+          : cause instanceof Error ? cause.message : "無法載入示範工廠資料。");
+      })
+      .finally(() => {
+        window.clearTimeout(timeout);
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, [refresh]);
+
   return { data, error, loading, reload: () => setRefresh((n) => n + 1) };
 }
 
@@ -54,7 +90,7 @@ const lineStatus: Record<Line["status"], string> = {
 };
 
 export function FactoryHighlights({ onOpenReport }: { onOpenReport: () => void }) {
-  const { data, error, loading } = useFactorySnapshot();
+  const { data, error, loading, reload } = useFactorySnapshot();
 
   return (
     <section className="factory-highlight" aria-label="示範工廠概況">
@@ -78,9 +114,12 @@ export function FactoryHighlights({ onOpenReport }: { onOpenReport: () => void }
           </div>
         ))}
       </div>
-      <small className="factory-demo-footnote">
-        {loading ? "正在讀取示範資料…" : error || "虛構數據 · 非即時 MES ／ 設備資料"}
-      </small>
+      <div className="factory-highlight-foot">
+        <small className="factory-demo-footnote">
+          {loading ? "正在讀取示範資料…" : error || "虛構數據 · 非即時 MES ／ 設備資料"}
+        </small>
+        {error && <button type="button" className="factory-retry" onClick={reload}>重新讀取</button>}
+      </div>
     </section>
   );
 }
@@ -113,7 +152,7 @@ export function FactoryReportPanel({ onClose }: { onClose: () => void }) {
         </div>
 
         {loading && !data && <p className="factory-report-state"><Activity size={18} /> 正在讀取示範製造資料…</p>}
-        {error && <p role="alert" className="factory-report-state"><AlertTriangle size={18} /> {error}</p>}
+        {error && <div role="alert" className="factory-report-state"><AlertTriangle size={18} /> {error} <button type="button" className="secondary-button" onClick={reload}>重試</button></div>}
 
         {data && (
           <>
