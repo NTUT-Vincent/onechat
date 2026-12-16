@@ -7,7 +7,7 @@ import {
 import { ArrowRight, ClipboardList, Sparkles } from "lucide-react";
 import { z } from "zod";
 import { buildGuidedRequest, type GuidedField } from "../lib/guided-action-prompts";
-import { followUpAtAssistantEnd } from "../lib/follow-up-placement";
+import { followUpAtAssistantEnd, followUpInAssistantTurn, stripRepeatedFollowUpText } from "../lib/follow-up-placement";
 
 const nextActionsSchema = z.object({
   title: z.string().min(1).max(70),
@@ -208,8 +208,20 @@ function AssistantMessageWithFollowUpsBase(
   props: ComponentProps<typeof CopilotChatAssistantMessage>
 ) {
   const { agent } = useAgent({ agentId: "default" });
-  const messages = props.messages?.length ? props.messages : agent.messages;
+  // Use one canonical history for every assistant row. CopilotChat's
+  // props.messages may be a row/group slice (toolCallDisplay="turn").
+  // Using those slices can make more than one row look like the final row.
+  const messages = agent.messages.some(message => message.id === props.message.id)
+    ? agent.messages
+    : props.messages ?? [];
   const suggestion = followUpAtAssistantEnd(messages, props.message.id);
+  const turnSuggestion = followUpInAssistantTurn(messages, props.message.id);
+  const cleanContent = typeof props.message.content === "string"
+    ? stripRepeatedFollowUpText(props.message.content, turnSuggestion)
+    : props.message.content;
+  const displayMessage = cleanContent === props.message.content
+    ? props.message
+    : { ...props.message, content: cleanContent };
 
   const currentIndex = messages.findLastIndex(
     message => message.id === props.message.id
@@ -235,11 +247,11 @@ function AssistantMessageWithFollowUpsBase(
     }
   }
 
-  if (!renderedSuggestion) return <CopilotChatAssistantMessage {...props} />;
+  if (!renderedSuggestion) return <CopilotChatAssistantMessage {...props} message={displayMessage} />;
 
   return (
     <>
-      <CopilotChatAssistantMessage {...props} />
+      <CopilotChatAssistantMessage {...props} message={displayMessage} />
       <div className="guided-suggestion-tail" data-testid="assistant-follow-up">
         {renderedSuggestion}
       </div>
@@ -274,7 +286,9 @@ export function GuidedAgentTools() {
       "Offer 2-3 specific, optional follow-up actions in clickable cards AFTER answering " +
       "a manufacturing question. Each button starts a NEW user-approved run with its prompt. " +
       "Ground each suggestion in inspected page context or actual MCP demo results. " +
-      "Never claim actions already executed; do not produce destructive recommendations.",
+      "Never claim actions already executed; do not produce destructive recommendations. " +
+      "Do NOT also write the same buttons as a Markdown list or heading; this tool " +
+      "is the only follow-up suggestions section for this response.",
     parameters: nextActionsSchema,
     // Tool calls can precede the final text. The assistant-message slot
     // renders the completed suggestion only after that text.

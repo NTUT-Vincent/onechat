@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { followUpAtAssistantEnd } from "../lib/follow-up-placement.ts";
+import { followUpAtAssistantEnd, followUpInAssistantTurn, stripRepeatedFollowUpText } from "../lib/follow-up-placement.ts";
 
 const action = {
   id: "tool-action-1", type: "function",
@@ -64,4 +64,53 @@ test("malformed or incomplete streamed tool arguments do not render", () => {
   ];
   assert.equal(followUpAtAssistantEnd(messages, "a2"), null);
   assert.equal(followUpAtAssistantEnd(messages, "missing"), null);
+});
+
+
+test("duplicate action tool calls in a turn still produce one footer", () => {
+  const duplicate = { ...action, id: "duplicate-action-2" };
+  const messages = [
+    { id: "u", role: "user" },
+    { id: "a1", role: "assistant", toolCalls: [action] },
+    { id: "a2", role: "assistant", toolCalls: [duplicate] },
+    { id: "a3", role: "assistant", content: "分析結果。" },
+  ];
+  assert.equal(followUpAtAssistantEnd(messages, "a1"), null);
+  assert.equal(followUpAtAssistantEnd(messages, "a2"), null);
+  assert.equal(followUpAtAssistantEnd(messages, "a3")?.args.title, "查看物料風險");
+});
+
+test("find follow-up in entire turn even before a final assistant text", () => {
+  const messages = [
+    { id: "u", role: "user" },
+    { id: "a1", role: "assistant", content: "分析結果，下一步見下。" },
+    { id: "a2", role: "assistant", toolCalls: [action] },
+  ];
+  assert.equal(followUpInAssistantTurn(messages, "a1")?.name, "displayNextActions");
+  assert.equal(followUpAtAssistantEnd(messages, "a1"), null);
+  assert.equal(followUpAtAssistantEnd(messages, "a2")?.name, "displayNextActions");
+});
+
+test("duplicate written suggestions are removed only if matching buttons are present", () => {
+  const suggestion = { name: "displayNextActions", args: {
+    title: "查看物料",
+    actions: [
+      { label: "查詢 O-ring 庫存" },
+      { label: "比對維護工單" },
+    ],
+  } };
+  const answer =
+    "UB-03 氣密問題值得檢查，仍未證實根因。\n\n" +
+    "### 建議下一個動作\n- 查詢 O-ring 庫存\n- 比對維護工單";
+  assert.equal(stripRepeatedFollowUpText(answer, suggestion),
+    "UB-03 氣密問題值得檢查，仍未證實根因。");
+  assert.equal(stripRepeatedFollowUpText(
+    "分析完成。\n\n### 下一步\n1. 查詢 O-ring 庫存\n2. 比對維護工單",
+    suggestion), "分析完成。");
+  assert.equal(stripRepeatedFollowUpText(
+    "分析完成。\n\n### 下一步\n只建議查詢 O-ring 庫存",
+    suggestion), "分析完成。\n\n### 下一步\n只建議查詢 O-ring 庫存");
+  assert.equal(stripRepeatedFollowUpText(answer, null), answer);
+  assert.equal(stripRepeatedFollowUpText("查詢 O-ring 庫存有風險，需比對維護工單。", suggestion),
+    "查詢 O-ring 庫存有風險，需比對維護工單。");
 });

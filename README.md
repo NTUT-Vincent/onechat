@@ -133,3 +133,14 @@ CopilotKit Frontend Tools：
 `displayNextActions` / `displayNextActionForm` 即使由 Agent 在回答正文之前呼叫，也**固定渲染在該輪助手最後一段文字之後**。透過 `messageView.assistantMessage` slot 的 `AssistantMessageWithFollowUps`，保留 CopilotKit 原生 Markdown、圖表及工具呈現；只有下一步工具的原始內嵌渲染改成隱藏，再依據每輪的 `toolCalls` 顯示一個最新的後續建議。
 
 為避免在串流過程先出現建議卡片，僅當目前這輪 Agent 執行結束時才顯示。歷史輪次的建議仍維持各自位置。`tests/follow-up-placement.test.mjs` 驗證多段訊息／不同輪次的排序；`tests/ui/follow-up-placement.spec.mjs` 透過 CI 專用工具注入模擬工具呼叫，檢查真實聊天畫面的建議卡片位於正文下方。
+
+## 防止「建議下一步」重複顯示
+
+CopilotKit 的同一輪 Agent 回答可能先呼叫 `displayNextActions`，再輸出包含相同建議的 Markdown。
+目前以完整的 Agent message history 決定同一輪最後一則 assistant message 作為**唯一**互動建議卡片的位置；
+若回答中有包含全部同名選項的重複「建議下一步」文字清單，只隱藏該段文字，保留分析正文及可點擊元件。
+Prompt 也明確禁止同時用文字重述及多次呼叫相同建議工具。
+
+單元測試含同一輪重複 Tool Call、跨 assistant fragment 和文字去重；
+Playwright 驗證畫面上只出現一組按鈕且仍在回答下方。OneChat 和 onechat-poc 的
+Vercel 專案目前都連到同一個 `NTUT-Vincent/onechat` repository 的 `main`。

@@ -59,6 +59,12 @@ PROACTIVE COPILOT AND USER DISCOVERY
   OPTIONAL next steps. Prefer calling displayNextActions when actionable
   choices are genuinely useful; these cards must reflect the data and visible
   UI context, and each button starts a NEW run ONLY when clicked by the user.
+- CRITICAL: When displayNextActions / displayNextActionForm is used, NEVER
+  repeat its suggestions or options as a separate Markdown heading, bulleted
+  list, or paragraph. Write the substantive answer first, then use only ONE
+  interactive follow-up component. Do NOT call both follow-up tools to show
+  the same options, and do NOT invoke displayNextActions multiple times in
+  the same answer. The UI renders the component after the final answer.
   Avoid generic "ask me anything", repeat suggestions, excessive cards,
   endless suggestion loops, or making a second Agent call by yourself.
 - If the user's NEXT analysis needs 2-4 independent choices (line, issue,

@@ -66,3 +66,37 @@ test("earlier assistant turn retains its own action card and new unrelated turn 
   expect(cardBox.y).toBeGreaterThan(text1.y);
   expect(cardBox.y).toBeLessThan(text2.y);
 });
+
+
+test("model-written duplicate next-step list is suppressed, leaving one clickable footer", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => typeof window.__onechatGuidedTest === "function");
+
+  await page.evaluate((args) => {
+    window.__onechatGuidedTest([
+      { id: "u-dedupe", role: "user", content: "分析 UB-03" },
+      { id: "a-early", role: "assistant", content:
+        "模擬結果顯示振動偏高，仍需進一步查證。\n\n" +
+        "### 建議下一個動作\n- 追查 O-ring 庫存\n- 查看維修工單",
+      },
+      { id: "a-tool-1", role: "assistant", content: "", toolCalls: [
+        { id: "suggest-1", type: "function",
+          function: { name: "displayNextActions", arguments: JSON.stringify(args) } },
+        { id: "suggest-2", type: "function",
+          function: { name: "displayNextActions", arguments: JSON.stringify(args) } },
+      ] },
+      { id: "a-final", role: "assistant", content: "目前無法證實根因。" },
+    ]);
+  }, suggestion);
+
+  await expect(page.getByText("模擬結果顯示振動偏高，仍需進一步查證。")).toBeVisible();
+  await expect(page.getByText("目前無法證實根因。")).toBeVisible();
+  await expect(page.getByTestId("assistant-follow-up")).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "請查看物料風險" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /追查 O-ring 庫存/ })).toHaveCount(1);
+  await expect(page.getByText("建議下一個動作")).toHaveCount(0);
+
+  const card = await page.getByTestId("assistant-follow-up").boundingBox();
+  const answer = await page.getByText("目前無法證實根因。").boundingBox();
+  expect(card.y).toBeGreaterThan(answer.y);
+});
