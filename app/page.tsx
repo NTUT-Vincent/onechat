@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FactoryHighlights, FactoryReportPanel } from "../components/factory-report";
 import { GuidedWelcomeActions, GuidedAgentTools, AssistantMessageWithFollowUps } from "../components/guided-actions";
 import {
@@ -285,6 +286,8 @@ function Workspace({
                 <BarChart3 size={17} />
                 智慧製造報表
               </button>
+
+              <Link className="nav-item" href="/analytics"><BarChart3 size={17} /> AI 智慧報表 POC</Link>
 
               <button
                 className="nav-item"

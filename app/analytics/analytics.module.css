@@ -1,0 +1,13 @@
+.workspace{min-height:100dvh;background:#101318;color:#e9edf4;font-family:system-ui,sans-serif}
+.top{height:64px;display:flex;align-items:center;gap:16px;justify-content:space-between;padding:0 24px;border-bottom:1px solid #303641}
+.top a{color:#b9d8ff;text-decoration:none}.top button,.dataset button{border:1px solid #475569;background:#242d3a;color:inherit;border-radius:8px;padding:8px 12px;cursor:pointer}
+.layout{display:grid;grid-template-columns:minmax(320px,38%) minmax(0,1fr);height:calc(100dvh - 64px)}
+.chat,.canvas{padding:20px;min-width:0;overflow:auto}.chat{border-right:1px solid #303641;display:flex;flex-direction:column}
+.chat h1,.canvas h1{font-size:20px;margin:0 0 6px}.chat p,.meta,.empty p{color:#a4afbf;font-size:13px}
+.chatBody{flex:1;min-height:0;display:flex;flex-direction:column}.chatBody>div{flex:1;min-height:0}
+.canvas>header,.dataset>header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag,.dataset header span{color:#a4d6be;font-size:12px}.empty{border:1px dashed #455166;border-radius:16px;padding:40px 24px;text-align:center;margin-top:20px}
+.dataset{margin:20px 0;padding:16px;border:1px solid #303641;border-radius:12px;background:#151a22;overflow:hidden}
+.dataset h2{font-size:17px;margin:0}.widgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:16px}
+.card{border:1px solid #303641;border-radius:10px;padding:14px;min-width:0}.card h3{font-size:14px;margin:0 0 8px}.chart{height:300px;width:100%}.kpi{font-size:28px;color:#9ddcc6}
+@media(max-width:800px){.layout{height:auto;grid-template-columns:1fr}.chat{min-height:560px;border-right:0;border-bottom:1px solid #303641}.chatBody{height:480px}.top{padding:0 12px;gap:8px;font-size:12px}.canvas{padding:12px}}
