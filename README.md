@@ -144,3 +144,6 @@ Prompt 也明確禁止同時用文字重述及多次呼叫相同建議工具。
 單元測試含同一輪重複 Tool Call、跨 assistant fragment 和文字去重；
 Playwright 驗證畫面上只出現一組按鈕且仍在回答下方。OneChat 和 onechat-poc 的
 Vercel 專案目前都連到同一個 `NTUT-Vincent/onechat` repository 的 `main`。
+
+## AI 智慧報表 SQL POC
+左側導覽 `/analytics` 使用單一 Next.js BuiltInAgent；參數驅動虛構 SQL，自動 Table，再生成 ECharts/KPI。無 Python 或額外服務，沿用既有模型設定。詳見 [執行與驗收](docs/sql-analytics-poc.md)。
